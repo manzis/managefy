@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="initial-scale=1, width=device-width" />
+
+    <link rel="stylesheet" href="./global.css" />
+    <link rel="stylesheet" href="./index.css" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap"
+    />
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+  </head>
+  <body>
+    <div class="frame-parent">
+      <div class="frame-group">
+        <button class="frame-container">
+          <div class="invo-wrapper">
+            <b class="invo">Invo</b>
+          </div>
+          <b class="generator">Generator</b>
+        </button>
+        <div class="frame-div">
+          <div class="pricing-parent">
+            <button class="pricing">Pricing</button>
+            <button class="contact-us">Contact Us</button>
+            <button class="contact-us">About Us</button>
+          </div>
+          <button class="get-started-wrapper" onclick="showSignup();" id="getStarted">
+            <div class="get-started">Get Started</div>
+          </button>
+          <button class="get-started-wrapper2" onclick="showLogin();" id="login">
+            <div class="get-started">Login</div>
+          </button>
+        </div>
+      </div>
+      <div class="frame-parent1">
+        <img class="frame-child" alt="" src="./public/frame-112@2x.png" />
+
+        <div class="frame-parent2" id="LoginDiv" data-animate-on-scroll>
+          <div class="welcome-back-parent">
+            <div class="welcome-back">Welcome back!</div>
+            <div class="start-creating-your">
+              Start Creating your digital invoice today
+            </div>
+          </div>
+          <div class="frame-parent3">
+
+            <form id="loginform" class="loginform">
+            <div class="frame-parent4">
+              <div class="frame-parent5">
+                <div class="frame-parent6">
+                  <div class="icons8-mail-32-1-wrapper">
+                    <img
+                      class="icons8-mail-32-1"
+                      alt=""
+                      src="./public/icons8mail32-1@2x.png"
+                    />
+                  </div>
+                  <input
+                    class="frame-item"
+                    name="email"
+                    id="email"
+                    placeholder="yourem@gmail.com"
+                    type="text"
+                  />
+                </div>
+                <div class="frame-wrapper">
+                  <div class="frame-parent7">
+                    <div class="frame-parent8">
+                      <div class="icons8-mail-32-1-wrapper">
+                        <img
+                          class="icons8-mail-32-1"
+                          alt=""
+                          src="./public/icons8password48@2x.png"
+                        />
+                      </div>
+                      <input
+                        class="frame-inner"
+                        name="password"
+                        id="password"
+                        placeholder="Password"
+                        type="password"
+                      />
+                    </div>
+                    <div class="icons8-eye-24-1-wrapper" >
+                      <img
+                        class="icons8-mail-32-1"
+                        alt=""
+                        src="./public/icons8eye24-1@2x.png" id="toggle_login"
+                      />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </form>
+              <div class="forgot-password-wrapper">
+                <button type="button" class="forgot-password">Forgot password?</button>
+              </div>
+              <div class="incorrect-email-or-password-wrapper">
+                <div class="incorrect-email-or" id="loginvald">
+                </div>
+              </div>
+            </div>
+            <button class="login-container">
+              <div class="login1">Login</div>
+            </button>
+          </div>
+          <div class="line-parent">
+            <div class="line-div"></div>
+            <div class="or">or</div>
+            <div class="line-div"></div>
+          </div>
+          <div class="frame-parent9">
+            <button class="icons8-google-24-1-parent">
+              <img
+                class="icons8-google-24-1"
+                alt=""
+                src="./public/icons8google24-1@2x.png"
+              />
+
+              <div class="google">Google</div>
+            </button>
+            <button class="icons8-google-24-1-parent">
+              <img
+                class="icons8-facebook-48-1"
+                alt=""
+                src="./public/icons8facebook48-1@2x.png"
+              />
+
+              <div class="google">Facebook</div>
+            </button>
+          </div>
+          <div class="frame-parent10">
+            <div class="dont-you-have-an-account-wrapper">
+              <div class="or">Don’t you have an account?</div>
+            </div>
+            <button class="sign-up-wrapper" onclick="showSignup();">
+              <div class="sign-up">Sign Up</div>
+            </button>
+          </div>
+        </div>
+        <div class="frame-parent11" id="SignupDiv" data-animate-on-scroll>
+          <div class="welcome-back-parent">
+            <div class="welcome-back">Welcome !</div>
+            <div class="start-creating-your">
+              Start Creating your digital invoice today
+            </div>
+          </div>
+          <div class="frame-parent12">
+            <form id="signupform">
+            <div class="frame-parent4">
+              <div class="frame-parent5">
+                <div class="frame-parent6">
+                  <div class="icons8-mail-32-1-wrapper">
+                    <img
+                      class="icons8-mail-32-1"
+                      alt=""
+                      src="./public/icons8mail32-11@2x.png"
+                    />
+                  </div>
+                  <input
+                    class="frame-item"
+                    placeholder="yourmail@gmail.com"
+                    type="text"
+                    id="signup_email"
+                  />
+                </div>
+                <div class="frame-wrapper">
+                  <div class="frame-parent7">
+                    <div class="frame-parent8">
+                      <div class="icons8-mail-32-1-wrapper">
+                        <img
+                          class="icons8-mail-32-1"
+                          alt=""
+                          src="./public/icons8password481@2x.png"
+                        />
+                      </div>
+                      <input
+                        class="frame-child2"
+                        placeholder="Password"
+                        type="password"
+                        id="signup_password"
+                      />
+                    </div>
+                    <div class="icons8-eye-24-1-wrapper">
+                      <img
+                        class="icons8-mail-32-1"
+                        alt=""
+                        src="./public/icons8eye24-11@2x.png" id="toggle_signup"
+                      />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </form>
+              <div class="incorrect-email-or-password-wrapper">
+                <div class="incorrect-email-or" id="signupvald">
+                </div>
+              </div>
+            </div>
+            <button class="login-container" id="signup_btn">
+              <div class="login1">Sign Up</div>
+            </button>
+          </div>
+          <div class="line-group">
+            <div class="line-div"></div>
+            <div class="or">or</div>
+            <div class="line-div"></div>
+          </div>
+          <div class="frame-parent18">
+            <button class="icons8-google-24-1-parent">
+              <img
+                class="icons8-google-24-1"
+                alt=""
+                src="./public/icons8google24-11@2x.png"
+              />
+
+              <div class="google">Google</div>
+            </button>
+            <button class="icons8-google-24-1-parent">
+              <img
+                class="icons8-facebook-48-1"
+                alt=""
+                src="./public/icons8facebook48-11@2x.png"
+              />
+
+              <div class="google">Facebook</div>
+            </button>
+          </div>
+          <div class="frame-parent10">
+            <div class="dont-you-have-an-account-wrapper">
+              <div class="or">Already have an account?</div>
+            </div>
+            <button class="sign-up-wrapper" onclick="showLogin();">
+              <div class="sign-up">Login</div>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </body>
+  <script src="myjs/eventHandling.js"></script>
+  <script src="myjs/validation.js"></script>
+</html>

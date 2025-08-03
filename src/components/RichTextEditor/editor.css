@@ -1,0 +1,83 @@
+.editor-wrapper {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+  }
+  
+  .menu-bar {
+    display: flex;
+    gap: 8px;
+    padding: 8px 0;
+  }
+  
+  .menu-btn {
+    background: none;
+    border: none;
+    padding: 6px 10px;
+    font-size: 14px;
+    cursor: pointer;
+    color: #333;
+    border-radius: 6px;
+    transition: background 0.2s ease;
+  }
+  
+  .menu-btn:hover {
+    background: rgba(0, 0, 0, 0.04);
+  }
+  
+  .menu-btn.active {
+    background: rgba(0, 0, 0, 0.8);
+    color: white;
+  }
+  
+  .editor-content {
+    width: 100%;
+    height: 250px;
+    padding: 12px;
+    font-size: 1rem;
+    resize: none; /* prevent manual resize to avoid overflow issues */
+    overflow-y: auto; /* allow scrolling inside editor */
+    border-radius: 8px;
+    border: 1.4px solid transparent;
+    box-sizing: border-box;
+    background-color: transparent;
+  }
+  
+
+  /* Normalize text spacing */
+.editor-content p,
+.editor-content h1,
+.editor-content h2 {
+  margin: 0;
+  line-height: 1.5;
+}
+
+/* Optional: fine-tune lists to match clean design */
+.editor-content ul,
+.editor-content ol {
+  padding-left: 1.25rem;
+  margin: 0;
+  margin-bottom: 6px;
+}
+
+.editor-content li {
+  margin-bottom: 4px;
+  line-height: 1.5;
+}
+
+.editor-focused {
+    /* Inner border */
+    border: 1.8px solid rgba(38, 38, 38, 0.7);
+    box-shadow: 0 0 0 3px rgba(38, 38, 38, 0.05);
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    background-color: transparent;
+  }
+  .editor-content:not(.editor-focused):hover {
+    border: 1.4px solid rgba(38, 38, 38, 0.2);
+  }
+
+  .editor-content :focus {
+    outline: none;
+  }
+  

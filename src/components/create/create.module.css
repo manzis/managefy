@@ -1,0 +1,1525 @@
+/* create.module.css */
+.overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.4);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-5px); }
+    75% { transform: translateX(5px); }
+  }
+  
+  .invalidInput {
+    border: 2px solid red;
+    animation: shake 0.3s ease;
+  }
+  
+
+  .frame-1-wrapper {
+    display: inline-block;
+    overflow: hidden;
+  }
+  
+  .user-avatar {
+    width: 25px;
+    height: 25px;
+    border-radius: 50%;
+  }
+  
+  .user-name {
+    font-size: 12px;
+    font-weight: 500;
+  }
+
+  .project-item.selected {
+    border: 1.4px solid rgb(133, 69, 196);
+    background-color: #f0f0f0; /* Gray background when selected */
+  }
+
+
+
+  
+  .link-input-box {
+    position: absolute;
+    background-color: white;
+    border: 1px solid #ccc;
+    box-shadow: 0px 2px 6px rgba(0, 0, 0, 0.15);
+    padding:4px;
+    border-radius: 8px;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    height: 50px;
+    top: 100%;
+    margin: 20px;
+    left: -482px;
+    width: 675px;
+    gap:6px;
+  }
+
+  .external-wrap{
+
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    height: 50px;
+    border: 1px solid rgba(28, 28, 28, 0.1);
+    border-radius: 8px;
+    box-sizing: border-box;
+    width: 100%;
+  }
+  
+  .external-wrap:hover{
+
+    background-color: rgba(28, 28, 28, 0.04);
+    cursor: pointer;
+
+  }
+
+
+  .upload-text{
+
+font-family: 'Inter';
+font-style: normal;
+font-weight: 400;
+font-size: 12px;
+line-height: 20px;
+text-align: start;
+font-feature-settings: 'ss01' on, 'cv01' on, 'cv11' on;
+color: rgba(28, 28, 28, 0.4);
+
+
+
+  }
+  .upload-preview {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 10px;
+    width: 100%;
+  }
+  
+  .preview-section {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    width: 100%;
+  }
+  
+  .preview-title {
+    font-size: 15px;
+    font-weight: 500;
+    color: rgba(0, 0, 0, 0.8);
+    margin-bottom: 4px;
+  }
+  
+  .image-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+  
+  .image-wrapper {
+    position: relative;
+    width: 100px;
+    height: 100px;
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  
+  .file-preview-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 4px;
+  }
+  
+  .image-delete-button {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    background: white;
+    border: 1px solid #ccc;
+    border-radius: 50%;
+    padding: 2px;
+    width: 18px;
+    height: 18px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+  }
+  
+  .file-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  
+  .preview-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    background: #f7f7f7;
+    padding: 4px 6px;
+    border-radius: 4px;
+    position: relative;
+  }
+  
+  .preview-link {
+    font-size: 12px;
+    color:rgba(28, 28, 28, 0.4); 
+    text-decoration: none;
+    word-break: break-all;
+    max-width: calc(100% - 20px);
+  }
+  
+  .delete-button {
+    background: transparent;
+    border: none;
+    padding: 0;
+    margin-left: 6px;
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+  }
+  
+  .delete-icon {
+    width: 12px;
+    height: 12px;
+    object-fit: contain;
+  }
+  
+  .image-wrapper {
+    position: relative;
+    display: inline-block;
+  }
+  
+  .file-preview-image {
+    max-width: 100px;
+    max-height: 100px;
+    border-radius: 4px;
+  }
+  
+  .image-delete-button {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    background: white;
+    border: 1px solid #ccc;
+    border-radius: 50%;
+    padding: 2px;
+    width: 18px;
+    height: 18px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+  }
+  
+
+
+
+  .upload-icon,.icon-button {
+    width: 14px;
+    height: 14px;
+    display: block;
+  }
+  
+  
+  .link-input {
+    flex: 1;
+    border-radius: 6px;
+    padding: 12px;
+    font-size: 14px;
+    outline: none;
+    border:none;
+    height: 100%;
+  }
+
+  .link-input:hover {
+    background-color: #f0f0f0;
+ 
+  }
+  
+  
+  .icon-button:hover {
+    transform: scale(1.1);
+  }
+  
+  
+  .dropdown-wrapper {
+    position: relative; /* Creates the reference point for absolute dropdown */
+    display: inline-block;
+  }
+
+  
+  .project-dropdown {
+    position: absolute;
+    top: 100%; /* Directly below the button */
+    left: 0;/* Must be higher than any background/modal/etc */
+    background-color: white;
+    border: 1px solid rgba(0, 0, 0, 0.07);
+    width: 235px;
+    max-height: 200px;
+    overflow-y: auto;
+    border-radius: 8px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15); /* Stronger shadow to lift it visually */
+    margin-top: 6px;
+  }
+
+  .project-dropdown-assignee {
+    position: absolute;
+    bottom: 100%; /* Directly below the button */
+    left: 0;/* Must be higher than any background/modal/etc */
+    background-color: white;
+    border: 1px solid rgba(0, 0, 0, 0.07);
+    width: 235px;
+    max-height: 200px;
+    overflow-y: auto;
+    border-radius: 8px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15); /* Stronger shadow to lift it visually */
+    margin-bottom: 6px;
+  }
+
+  .project-dropdown-status {
+    position: absolute;
+    bottom: 100%; /* Directly below the button */
+    left: 0; /* Must be higher than any background/modal/etc */
+    background-color: white;
+    border: 1px solid rgba(0, 0, 0, 0.07);
+    width: 150px;
+    max-height: 200px;
+    overflow-y: auto;
+    border-radius: 8px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15); /* Stronger shadow to lift it visually */
+    margin-bottom: 6px;
+  }
+  
+  .uploaders{
+    display: flex;
+    width: auto;
+    position: relative;
+  }
+  
+  .assignee_name{
+    font-size: 13px;
+    line-height: 16px;
+    color: rgba(0, 0, 0, 0.9);
+  }
+  
+  .assignee_details{
+
+    font-size: 10px;
+    line-height: 14px;
+    color: rgba(0, 0, 0, 0.5);
+  }
+  .project-list {
+    list-style-type: none;
+    padding: 6px;
+    margin: 0;
+  }
+  .project-list2 {
+    display: flex;
+    list-style-type: none;
+    flex-direction: column;
+    padding: 6px;
+    margin: 0;
+    gap: 4px;
+  }
+  
+  
+  .project-item {
+    display: flex;
+    align-items: center;
+    color: rgba(28, 28, 28, 0.75);
+    font-family: Inter, var(--default-font-family);
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 20px;
+    padding: 6px 12px;
+    cursor: pointer;
+    border-radius: 6px;
+  }
+  
+
+  .calendar-wrapper {
+    position: absolute;
+    z-index: 100;
+    bottom: 100%; /* below the button */
+    background-color: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    transform: scale(0.95);
+  }
+  
+  .calendar-wrapper .rdrCalendarWrapper {
+    font-size: 14px;
+    width: 220px;
+    max-width: 100%;
+  }
+  
+  
+  .project-item:hover {
+    background-color: #f0f0f0;
+  }
+  
+  
+
+.main-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: 10px;
+    position: relative;
+    margin: 0 auto;
+    padding: 10px 10px 10px 10px;
+    transition: width 1s ease;
+  }
+  .frame-1 {
+    display: flex;
+    align-items: flex-start;
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+    gap: 10px;
+    position: relative;
+    background: #ffffff;
+    border: 1.4px solid rgba(0, 0, 0, 0.07);
+    border-radius: 12px;
+    box-shadow: 0 20px 23px 0 rgba(0, 0, 0, 0.05);
+    transition: width 0.3s ease-in-out;
+    min-width: 725px;
+    transform-origin: top center;
+    transition: transform 0.3s ease, opacity 0.3s ease;
+  }
+  .frame-2 {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: space-between;
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+    position: relative;
+    width: 100%;
+    z-index: 1;
+  }
+  .frame-3 {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    align-self: stretch;
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+    position: relative;
+    min-width: 0;
+    z-index: 2;
+  }
+
+
+  
+  .frame-4 {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    align-self: stretch;
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+    position: relative;
+    z-index: 3;
+  }
+  .frame-5 {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    align-self: stretch;
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+    position: relative;
+    padding-top: 20px;
+    padding-left: 20px;
+    padding-right: 20px;
+    z-index: 4;
+  }
+  .frame-6 {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    align-self: stretch;
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+    gap: 20px;
+    position: relative;
+    z-index: 5;
+    padding-top:6px;
+  }
+
+  .space,
+  .project,
+  .task,
+  .reminder,
+  .notice,
+  .docs{
+    align-self: stretch;
+    flex-shrink: 0;
+    flex-basis: auto;
+    position: relative;
+    height: 20px;
+    color: rgba(0, 0, 0, 0.6);
+    font-family: Inter, var(--default-font-family);
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 20px;
+    text-align: center;
+    white-space: nowrap;
+    z-index: 7;
+  }
+  .line {
+    align-self: stretch;
+    flex-shrink: 0;
+    position: relative;
+    height: 2px;
+    background: url(https://codia-f2c.s3.us-west-1.amazonaws.com/image/2025-05-09/p6YseJ07Ru.png)
+      no-repeat center;
+    background-size: cover;
+    z-index: 8;
+  }
+  .frame-8,
+  .frame-10,
+  .frame-e,
+  .frame-c,
+  .frame-a,
+  .frame-7{
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    align-self: stretch;
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+    gap: 16px;
+    position: relative;
+    z-index: 9;
+  }
+
+  .tab-content{
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    position: relative;
+    height: auto;
+
+  }
+
+  .line-9 {
+    align-self: stretch;
+    flex-shrink: 0;
+    position: relative;
+    height: 2px;
+    background: url(https://codia-f2c.s3.us-west-1.amazonaws.com/image/2025-05-09/QK8wSUYzex.png)
+      no-repeat center;
+    background-size: cover;
+    z-index: 11;
+  }
+
+  .line-b {
+    align-self: stretch;
+    flex-shrink: 0;
+    position: relative;
+    height: 2px;
+    background: url(https://codia-f2c.s3.us-west-1.amazonaws.com/image/2025-05-09/wjz0LvMpOO.png)
+      no-repeat center;
+    background-size: cover;
+    z-index: 14;
+  }
+
+  .active {
+    border-bottom: 2px solid black;
+  }
+  
+
+  .description-textarea {
+    width: 100%;
+    min-height: 100px;
+    padding: 1rem;
+    font-size: 1rem;
+    resize: vertical;
+    transition: height 0.3s ease;
+    border-radius: 8px;
+    border: none;
+  }
+  
+  .expanded {
+    height: 250px;
+  }
+  
+  .rich-description{
+    display: flex;
+    width: 100%;
+
+
+  }
+  .text-active {
+    color: black !important;
+    transition: color 0.3s ease;
+  }
+  
+  .line-d {
+    align-self: stretch;
+    flex-shrink: 0;
+    position: relative;
+    height: 2px;
+    background: url(https://codia-f2c.s3.us-west-1.amazonaws.com/image/2025-05-09/Nr416LNJ8E.png)
+      no-repeat center;
+    background-size: cover;
+    z-index: 17;
+  }
+
+
+  .line-f {
+    align-self: stretch;
+    flex-shrink: 0;
+    position: relative;
+    height: 2px;
+    background: url(https://codia-f2c.s3.us-west-1.amazonaws.com/image/2025-05-09/UugXK00pwf.png)
+      no-repeat center;
+    background-size: cover;
+    z-index: 20;
+  }
+
+  .line-11 {
+    align-self: stretch;
+    flex-shrink: 0;
+    position: relative;
+    height: 2px;
+    background: url(https://codia-f2c.s3.us-west-1.amazonaws.com/image/2025-05-09/Gu5zDVvqyN.png)
+      no-repeat center;
+    background-size: cover;
+    z-index: 23;
+  }
+  .frame-12 {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+    gap: 16px;
+    position: relative;
+    width: 72px;
+    z-index: 24;
+    padding-bottom: 16px;
+  }
+
+  .frame-icon{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+    gap: 6px;
+    position: relative;
+    z-index: 24;
+    padding:8px;
+
+  }
+
+  .input-icon{
+
+    width: 20px;
+    height: 20px;
+
+
+  }
+.input-icon-wrapper{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px;
+}
+
+  .frame-13 {
+    display: flex;
+    align-items: center;
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+    gap: 12px;
+    position: relative;
+    width: 28px;
+    z-index: 25;
+  }
+  .icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+    position: relative;
+    width: 28px;
+    padding: 4px 4px 4px 4px;
+    z-index: 26;
+    border-radius: 8px;
+    height: 28px;
+  }
+  .add {
+    flex-shrink: 0;
+    position: relative;
+    width: 20px;
+    height: 20px;
+    background: url(https://codia-f2c.s3.us-west-1.amazonaws.com/image/2025-05-09/mhB0JWvNgu.png)
+      no-repeat center;
+    background-size: cover;
+    z-index: 27;
+  }
+  .icon-14 {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+    position: relative;
+    width: 28px;
+    padding: 4px 4px 4px 4px;
+    z-index: 28;
+    border-radius: 8px;
+  }
+  .close {
+    flex-shrink: 0;
+    position: relative;
+    width: 20px;
+    height: 20px;
+    background: url(https://codia-f2c.s3.us-west-1.amazonaws.com/image/2025-05-09/XecsRQ2PRd.png)
+      no-repeat center;
+    background-size: cover;
+    z-index: 29;
+  }
+  .line-15 {
+    align-self: stretch;
+    flex-shrink: 0;
+    position: relative;
+    height: 1.4px;
+    background: url(https://codia-f2c.s3.us-west-1.amazonaws.com/image/2025-05-09/ReMvaiYGTk.png)
+      no-repeat center;
+    background-size: cover;
+    z-index: 30;
+  }
+  .frame-16 {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    align-self: stretch;
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+    gap: 12px;
+    position: relative;
+    padding: 20px 20px 20px 20px;
+    z-index: 31;
+    overflow: scroll;
+    max-height: 500px;
+  }
+  .frame-17 {
+    display: flex;
+    align-items: flex-start;
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+    gap: 10px;
+    position: relative;
+    width: 333px;
+    z-index: 100;
+  }
+  .button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+    gap: 4px;
+    position: relative;
+    padding: 4px 8px 4px 8px;
+    border: 1px solid rgba(0, 0, 0, 0.07);
+    z-index: 33;
+    border-radius: 8px;
+  }
+  .button-assignee {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+    gap: 4px;
+    position: relative;
+    padding: 4px 8px 4px 8px;
+    border: 1px solid rgba(0, 0, 0, 0.07);
+    z-index: 33;
+    border-radius: 8px;
+  }
+  .folder {
+    flex-shrink: 0;
+    position: relative;
+    width: 16px;
+    height: 16px;
+    background: url(https://codia-f2c.s3.us-west-1.amazonaws.com/image/2025-05-09/w5uKgLqJEo.png)
+      no-repeat center;
+    background-size: cover;
+    z-index: 34;
+    overflow: hidden;
+  }
+  .text {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+    position: relative;
+    z-index: 35;
+    border-radius: 8px;
+  }
+  .text-18 {
+    align-self: stretch;
+    flex-shrink: 0;
+    flex-basis: auto;
+    position: relative;
+    height: 20px;
+    color: rgba(28, 28, 28, 0.75);
+    font-family: Inter, var(--default-font-family);
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 20px;
+    text-align: center;
+    white-space: nowrap;
+    z-index: 36;
+  }
+  .icon-set {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+    gap: 4px;
+    position: relative;
+    width: 16px;
+    z-index: 37;
+    border-radius: 8px;
+  }
+  .arrow-line-down {
+    flex-shrink: 0;
+    position: relative;
+    width: 16px;
+    height: 16px;
+    background: url(https://codia-f2c.s3.us-west-1.amazonaws.com/image/2025-05-09/q6fgeAXgA9.png)
+      no-repeat center;
+    background-size: cover;
+    z-index: 38;
+  }
+  .button-19 {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+    gap: 4px;
+    position: relative;
+    padding: 4px 8px 4px 8px;
+    border: 1px solid rgba(0, 0, 0, 0.07);
+    z-index: 39;
+    border-radius: 8px;
+  }
+
+  .project-search-input {
+    width: 100%;
+    padding: 8px 12px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    font-size: 14px;
+  }
+  .project-search-input::placeholder {
+ font-size: 13px;
+  }
+  
+  .project-item-disabled {
+    padding: 8px 12px;
+    color: #999;
+    cursor: default;
+    pointer-events: none;
+    font-size: 13px;
+  }
+
+  .search-div{
+
+    display: flex;
+    width: 100%;
+    padding:6px 6px 0px 6px;
+    height: auto;
+
+
+  }
+
+  .check-circle {
+    flex-shrink: 0;
+    position: relative;
+    width: 16px;
+    height: 16px;
+    background: url(https://codia-f2c.s3.us-west-1.amazonaws.com/image/2025-05-09/rruOYuBKKj.png)
+      no-repeat center;
+    background-size: cover;
+    z-index: 40;
+    overflow: hidden;
+  }
+  .text-1a {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+    position: relative;
+    width: auto;
+    z-index: 41;
+    border-radius: 8px;
+  }
+  .text-1b {
+    align-self: stretch;
+    flex-shrink: 0;
+    flex-basis: auto;
+    position: relative;
+    height: 20px;
+    color: rgba(28, 28, 28, 0.75);
+    font-family: Inter, var(--default-font-family);
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 20px;
+    text-align: center;
+    white-space: nowrap;
+    z-index: 42;
+  }
+  .icon-set-1c {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+    gap: 4px;
+    position: relative;
+    width: 16px;
+    z-index: 43;
+    border-radius: 8px;
+  }
+  .arrow-line-down-1d {
+    flex-shrink: 0;
+    position: relative;
+    width: 16px;
+    height: 16px;
+    background: url(https://codia-f2c.s3.us-west-1.amazonaws.com/image/2025-05-09/Ygyr4cY0Ft.png)
+      no-repeat center;
+    background-size: cover;
+    z-index: 44;
+  }
+  .button-1e {
+    display: flex;
+    align-items: center;
+    align-self: stretch;
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+    gap: 8px;
+    position: relative;
+    padding: 8px 16px 8px 16px;
+    z-index: 45;
+    border-radius: 12px;
+    height: 50px;
+  }
+
+  .button-1e:hover,
+  .description-textarea:hover{
+    border: 1px solid rgba(28, 28, 28, 0.07);
+
+  }
+
+  .button:hover,
+  .button-19:hover,
+  .button-22:hover,
+  .button-26:hover,
+  .button-28:hover,
+  .button-2a:hover,
+  .button-2c:hover,
+  .button-2e:hover,
+  .paperclip:hover,
+  .paperclip-35:hover,
+  .paperclip-36:hover{
+
+    background-color: rgba(28, 28, 28, 0.04);
+    cursor: pointer;
+
+
+  }
+
+  .icon:hover,
+  .icon-14:hover{
+
+    background-color: rgba(28, 28, 28, 0.04);
+    cursor: pointer;
+
+
+  }
+  
+
+  .button-1e:focus-within,
+  .description-textarea:focus {
+
+       /* Inner border */
+       border: 1.8px solid rgba(38, 38, 38, 0.7);
+       box-shadow: 0 0 0 3px rgba(38, 38, 38, 0.05);
+       transition: border-color 0.3s ease, box-shadow 0.3s ease;
+       background-color: transparent;
+    
+  }
+
+
+
+  .button-38:hover
+  {
+
+    /* Inner border */
+    border: 1.2px solid rgba(255, 255, 255, 1);
+    /* Box shadow simulates an outer border */
+    box-shadow: 0 0 0 2px rgba(38, 38, 38, 0.4);
+    transition: border-color 0.3s ease, box-shadow 0.2s ease;
+    cursor: pointer;
+ 
+}
+  .text-1f {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    height: 24px;
+    font-family: Inter, var(--default-font-family);
+    width: 100%;
+    font-size: 20px;
+    font-weight: 500;
+    line-height: 24px;
+    text-align: start;
+    white-space: nowrap;
+    z-index: 47;
+    border: none;
+  }
+
+
+  .text-20 {
+    align-self: stretch;
+    flex-shrink: 0;
+    flex-basis: auto;
+    position: relative;
+    height: 24px;
+    color: rgba(28, 28, 28, 0.2);
+    font-family: Inter, var(--default-font-family);
+    font-size: 20px;
+    font-weight: 500;
+    line-height: 24px;
+    text-align: center;
+    white-space: nowrap;
+    z-index: 47;
+  }
+  .frame-21 {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    align-self: stretch;
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+    position: relative;
+    z-index: 48;
+    overflow: hidden;
+  }
+  .button-22 {
+    display: flex;
+    align-items: center;
+    align-self: stretch;
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+    gap: 4px;
+    position: relative;
+    padding: 4px 8px 4px 8px;
+    z-index: 49;
+    border-radius: 8px;
+  }
+  .file {
+    flex-shrink: 0;
+    position: relative;
+    width: 16px;
+    height: 16px;
+    background: url(https://codia-f2c.s3.us-west-1.amazonaws.com/image/2025-05-09/y5g9j8Ub6M.png)
+      no-repeat center;
+    background-size: cover;
+    z-index: 50;
+    overflow: hidden;
+  }
+  .text-23 {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+    position: relative;
+    width: 117px;
+    z-index: 51;
+    border-radius: 8px;
+  }
+  .text-24 {
+    align-self: stretch;
+    flex-shrink: 0;
+    flex-basis: auto;
+    position: relative;
+    height: 20px;
+    color: rgba(0, 0, 0, 0.4);
+    font-family: Inter, var(--default-font-family);
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 20px;
+    text-align: center;
+    white-space: nowrap;
+    z-index: 52;
+  }
+  .frame-25 {
+    display: flex;
+    align-items: flex-start;
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+    gap: 12px;
+    position: relative;
+    z-index: 53;
+  }
+  .button-26 {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+    gap: 4px;
+    position: relative;
+    padding: 4px 8px 4px 8px;
+    border: 1px solid rgba(28, 28, 28, 0.07);
+    z-index: 54;
+    border-radius: 8px;
+  }
+  .chart-polar {
+    flex-shrink: 0;
+    position: relative;
+    width: 16px;
+    height: 16px;
+    background: url(https://codia-f2c.s3.us-west-1.amazonaws.com/image/2025-05-09/UVggXgtGWm.png)
+      no-repeat center;
+    background-size: cover;
+    z-index: 55;
+    overflow: hidden;
+  }
+  .text-27 {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+    position: relative;
+    z-index: 56;
+    border-radius: 8px;
+  }
+  .text-status {
+    align-self: stretch;
+    flex-shrink: 0;
+    flex-basis: auto;
+    position: relative;
+    height: 20px;
+    color: rgba(28, 28, 28, 0.75);
+    font-family: Inter, var(--default-font-family);
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 20px;
+    text-align: center;
+    white-space: nowrap;
+    z-index: 57;
+  }
+  .button-28 {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+    gap: 4px;
+    position: relative;
+    width: 97px;
+    padding: 4px 8px 4px 8px;
+    border: 1px solid rgba(28, 28, 28, 0.07);
+    z-index: 58;
+    border-radius: 8px;
+  }
+  .user-plus {
+    flex-shrink: 0;
+    position: relative;
+    width: 16px;
+    height: 16px;
+    background: url(https://codia-f2c.s3.us-west-1.amazonaws.com/image/2025-05-09/9JPCktBJe7.png)
+      no-repeat center;
+    background-size: cover;
+    z-index: 59;
+    overflow: hidden;
+  }
+  .text-29 {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+    position: relative;
+    width: 61px;
+    z-index: 60;
+    border-radius: 8px;
+  }
+  .text-assignee {
+    align-self: stretch;
+    flex-shrink: 0;
+    flex-basis: auto;
+    position: relative;
+    height: 20px;
+    color: rgba(28, 28, 28, 0.75);
+    font-family: Inter, var(--default-font-family);
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 20px;
+    text-align: center;
+    white-space: nowrap;
+    z-index: 61;
+  }
+  .button-2a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+    gap: 4px;
+    position: relative;
+    width: 99px;
+    padding: 4px 8px 4px 8px;
+    border: 1px solid rgba(28, 28, 28, 0.07);
+    z-index: 62;
+    border-radius: 8px;
+  }
+  .calendar-blank {
+    flex-shrink: 0;
+    position: relative;
+    width: 16px;
+    height: 16px;
+    background: url(https://codia-f2c.s3.us-west-1.amazonaws.com/image/2025-05-09/jfPf3drjQY.png)
+      no-repeat center;
+    background-size: cover;
+    z-index: 63;
+    overflow: hidden;
+  }
+  .text-2b {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+    position: relative;
+    width: 63px;
+    z-index: 64;
+    border-radius: 8px;
+  }
+  .text-due-date {
+    align-self: stretch;
+    flex-shrink: 0;
+    flex-basis: auto;
+    position: relative;
+    height: 20px;
+    color: rgba(28, 28, 28, 0.75);
+    font-family: Inter, var(--default-font-family);
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 20px;
+    text-align: center;
+    white-space: nowrap;
+    z-index: 65;
+  }
+  .button-2c {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+    gap: 4px;
+    position: relative;
+    width: 84px;
+    padding: 4px 8px 4px 8px;
+    border: 1px solid rgba(28, 28, 28, 0.07);
+    z-index: 66;
+    border-radius: 8px;
+  }
+  .flag-banner {
+    flex-shrink: 0;
+    position: relative;
+    width: 16px;
+    height: 16px;
+    background: url(https://codia-f2c.s3.us-west-1.amazonaws.com/image/2025-05-09/0pygK3H2SZ.png)
+      no-repeat center;
+    background-size: cover;
+    z-index: 67;
+    overflow: hidden;
+  }
+  .text-2d {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+    position: relative;
+    width: 48px;
+    z-index: 68;
+    border-radius: 8px;
+  }
+  .text-priority {
+    align-self: stretch;
+    flex-shrink: 0;
+    flex-basis: auto;
+    position: relative;
+    height: 20px;
+    color: rgba(28, 28, 28, 0.75);
+    font-family: Inter, var(--default-font-family);
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 20px;
+    text-align: center;
+    white-space: nowrap;
+    z-index: 69;
+  }
+  .button-2e {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+    gap: 4px;
+    position: relative;
+    width: 69px;
+    padding: 4px 8px 4px 8px;
+    border: 1px solid rgba(28, 28, 28, 0.07);
+    z-index: 70;
+    border-radius: 8px;
+  }
+  .tag-simple {
+    flex-shrink: 0;
+    position: relative;
+    width: 16px;
+    height: 16px;
+    background: url(https://codia-f2c.s3.us-west-1.amazonaws.com/image/2025-05-09/mJ6LjDuNFX.png)
+      no-repeat center;
+    background-size: cover;
+    z-index: 71;
+    overflow: hidden;
+  }
+  .text-2f {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+    position: relative;
+    width: 33px;
+    z-index: 72;
+    border-radius: 8px;
+  }
+  .text-30 {
+    align-self: stretch;
+    flex-shrink: 0;
+    flex-basis: auto;
+    position: relative;
+    height: 20px;
+    color: rgba(28, 28, 28, 0.75);
+    font-family: Inter, var(--default-font-family);
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 20px;
+    text-align: center;
+    white-space: nowrap;
+    z-index: 73;
+  }
+  .frame-31 {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    align-self: stretch;
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+    position: relative;
+    min-width: 0;
+    z-index: 74;
+  }
+  .line-32 {
+    align-self: stretch;
+    flex-shrink: 0;
+    position: relative;
+    height: 1.4px;
+    background: url(https://codia-f2c.s3.us-west-1.amazonaws.com/image/2025-05-09/GFBM3YcXxW.png)
+      no-repeat center;
+    background-size: cover;
+    z-index: 75;
+  }
+  .frame-33 {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    justify-content: center;
+    align-self: stretch;
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+    gap: 10px;
+    position: relative;
+    height: 56px;
+    padding: 0 16px 0 20px;
+    z-index: 76;
+  }
+  .frame-34 {
+    display: flex;
+    align-items: center;
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+    gap: 10px;
+    position: relative;
+    width: auto;
+    z-index: 77;
+  }
+  .paperclip {
+    display: flex;
+    align-items: center;
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+    gap: 10px;
+    position: relative;
+    width: 30px;
+    padding: 7px 7px 7px 7px;
+    z-index: 78;
+    overflow: hidden;
+    border-radius: 8px;
+  }
+  .link-simple-horizontal {
+    flex-shrink: 0;
+    position: relative;
+    width: 16px;
+    height: 16px;
+    background: url(https://codia-f2c.s3.us-west-1.amazonaws.com/image/2025-05-09/BKo0vvT1sm.png)
+      no-repeat center;
+    background-size: cover;
+    z-index: 79;
+    overflow: hidden;
+  }
+  .paperclip-35 {
+    display: flex;
+    align-items: center;
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+    gap: 10px;
+    position: relative;
+    width: 30px;
+    padding: 7px 7px 7px 7px;
+    z-index: 80;
+    overflow: hidden;
+    border-radius: 8px;
+  }
+
+  .google-drive-logo {
+    flex-shrink: 0;
+    position: relative;
+    width: 16px;
+    height: 16px;
+    background: url(https://codia-f2c.s3.us-west-1.amazonaws.com/image/2025-05-09/zYxxnBQkxp.png)
+      no-repeat center;
+    background-size: cover;
+    z-index: 81;
+    overflow: hidden;
+  }
+  .paperclip-36 {
+    display: flex;
+    align-items: center;
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+    gap: 10px;
+    position: relative;
+    width: 30px;
+    padding: 7px 7px 7px 7px;
+    z-index: 82;
+    overflow: hidden;
+    border-radius: 8px;
+  }
+  .paperclip-37 {
+    flex-shrink: 0;
+    position: relative;
+    width: 16px;
+    height: 16px;
+    background: url(https://codia-f2c.s3.us-west-1.amazonaws.com/image/2025-05-09/DRqGnzFcBv.png)
+      no-repeat center;
+    background-size: cover;
+    z-index: 83;
+    overflow: hidden;
+  }
+  .button-38 {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+    gap: 4px;
+    position: relative;
+    width: auto;
+    padding: 4px 8px 4px 8px;
+    background: #1c1c1c;
+    z-index: 84;
+    border-radius: 8px;
+  }
+  .text-39 {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+    position: relative;
+    width: auto;
+    z-index: 85;    
+    border-radius: 8px;
+  }
+  .text-3a {
+    align-self: stretch;
+    flex-shrink: 0;
+    flex-basis: auto;
+    position: relative;
+    height: 20px;
+    color: #ffffff;
+    font-family: Inter, var(--default-font-family);
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 20px;
+    text-align: center;
+    white-space: nowrap;
+    z-index: 86;
+  }
+  

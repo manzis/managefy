@@ -1,0 +1,55 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap');
+
+
+html, body {
+  -webkit-font-smoothing: antialiased;
+  margin: 0;
+  padding: 0;
+}
+
+* {
+  font-family: 'Inter', sans-serif !important;
+  box-sizing: border-box;
+}
+
+
+body {
+  margin: 0;
+  padding: 0;
+  background: transparent !important; /* or #fff if you want white */
+}
+
+
+:root {
+
+
+  --text-color-primary: #1c1c1c;
+  --text-color-secondary: rgba(0, 0, 0, 0.4);
+  --spacing-xs: 4px;
+  --spacing-sm: 8px;
+  --spacing-md: 10px;
+  --border-radius: 8px;
+
+}
+
+
+button{
+  cursor: pointer;
+}
+
+/* Apply default font styles to body */
+body {
+  font-family: var(--default-font-family);  /* Ensure that all text uses Inter font */
+  margin: 0;
+  padding: 0;
+  color: var(--color-dark);
+}
+
+/* Reset styles for input, select, textarea, button */
+input,
+select,
+textarea,
+button {
+  outline: 0;
+  font-family: inherit;  /* Ensure form elements inherit the font family */
+}

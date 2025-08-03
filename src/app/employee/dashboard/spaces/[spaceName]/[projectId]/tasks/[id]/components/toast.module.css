@@ -1,0 +1,240 @@
+
+  
+.main-container {
+    display: flex;
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: 16px;
+    position: absolute;
+    width: 1140px;
+    margin: 20px;
+    padding: 24px 32px 24px 32px;
+    background: rgba(233, 255, 204, 0.98); /* Soft transparent green */
+    border: 1.4px solid rgba(147, 190, 61, 0.2);
+    overflow: hidden;
+    border-radius: 8px;
+    top: 0;
+    z-index: 10000;
+
+  }
+  /* Background colors */
+.bg-assigned {
+    background-color: #e0f7fa; /* light cyan for positive */
+  }
+  .bg-completed {
+    background-color: #d8f0db; /* light green */
+  }
+  .bg-approved {
+    background-color: #f3fff4; /* green */
+  }
+  .bg-rejected {
+    background-color: #ffebee; /* light red */
+  }
+  .bg-overdue {
+    background-color: #fff3e0; /* light orange */
+  }
+  
+  /* Border colors */
+  .border-assigned {
+    border-color: #00bcd4;
+  }
+  .border-completed {
+    border-color: #4caf50;
+  }
+  .border-approved {
+    border-color: #59ae5d;
+  }
+  .border-rejected {
+    border-color: #f44336;
+  }
+  .border-overdue {
+    border-color: #ff9800;
+  }
+ 
+  .x {
+    display: flex;
+    align-items: center;
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+    gap: 10px;
+    position: absolute;
+    width: 32px;
+    height: 32px;
+    top: 10px;
+    right: 10px;
+    padding: 8px 8px 8px 8px;
+    z-index: 9;
+    overflow: hidden;
+    border-radius: 8px;
+  }
+  .x:hover{
+    background-color: #c8ebcc;
+    outline: 1px solid rgb(57, 179, 67);
+  }
+  .x-1 {
+    flex-shrink: 0;
+    position: relative;
+    width: 16px;
+    height: 16px;
+    background: url(https://codia-f2c.s3.us-west-1.amazonaws.com/image/2025-06-25/EO24uEuYMW.png)
+      no-repeat center;
+    background-size: cover;
+    z-index: 10;
+    overflow: hidden;
+  }
+  .frame-2 {
+    display: flex;
+    align-items: center;
+    flex-wrap: nowrap;
+    flex-grow: 1;
+    flex-shrink: 0;
+    flex-basis: 0;
+    gap: 32px;
+    position: relative;
+    min-width: 0;
+  }
+  .augmented-reality {
+    flex-shrink: 0;
+    position: relative;
+    width: 101px;
+    height: 101px;
+    background-size: cover;
+    z-index: 1;
+    object-fit: cover;
+  }
+  .frame-3 {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+    gap: 16px;
+    position: relative;
+    width: 562px;
+    z-index: 2;
+  }
+  .text {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+    position: relative;
+    width: 562px;
+    height: 56px;
+    z-index: 3;
+    border-radius: 8px;
+  }
+  .task-details {
+    align-self: stretch;
+    flex-shrink: 0;
+    position: relative;
+    width: 562px;
+    font-family: Inter, var(--default-font-family);
+    font-size: 18px;
+    font-weight: 500;
+    line-height: 28px;
+    text-align: left;
+    text-overflow: initial;
+    white-space: nowrap;
+    z-index: 4;
+  }
+  .hi {
+    position: relative;
+    color: #1c1c1c;
+    font-family: Inter, var(--default-font-family);
+    font-size: 18px;
+    font-weight: 400;
+    line-height: 28px;
+    text-align: left;
+  }
+  .manjish-greeting {
+    position: relative;
+    color: #1c1c1c;
+    font-family: Inter, var(--default-font-family);
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 28px;
+    text-align: left;
+  }
+  .yay-you-have {
+    position: relative;
+    color: #1c1c1c;
+    font-family: Inter, var(--default-font-family);
+    font-size: 14px;
+    font-weight: 300;
+    line-height: 28px;
+    text-align: left;
+  }
+  .assigned {
+    position: relative;
+    color: #1c1c1c;
+    font-family: Inter, var(--default-font-family);
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 28px;
+    text-align: left;
+  }
+  .yay-you-have-4 {
+    position: relative;
+    color: #1c1c1c;
+    font-family: Inter, var(--default-font-family);
+    font-size: 14px;
+    font-weight: 300;
+    line-height: 28px;
+    text-align: left;
+  }
+  .button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+    gap: 4px;
+    position: relative;
+    width: 99px;
+    padding: 6px 8px 6px 8px;
+    background: #000000;
+    z-index: 5;
+    border-radius: 8px;
+  }
+  .text-5 {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+    position: relative;
+    width: 63px;
+    z-index: 6;
+    border-radius: 8px;
+  }
+  .lets-do-it {
+    align-self: stretch;
+    flex-shrink: 0;
+    flex-basis: auto;
+    position: relative;
+    height: 20px;
+    color: #ffffff;
+    font-family: Inter, var(--default-font-family);
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 20px;
+    text-align: center;
+    white-space: nowrap;
+    z-index: 7;
+  }
+  .arrow-up-right {
+    flex-shrink: 0;
+    position: relative;
+    width: 16px;
+    height: 16px;
+    background: url(https://codia-f2c.s3.us-west-1.amazonaws.com/image/2025-06-25/iwkc8Q8cQm.png)
+      no-repeat center;
+    background-size: cover;
+    z-index: 8;
+    overflow: hidden;
+  }
+  

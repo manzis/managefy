@@ -9,13 +9,38 @@
     "lint": "next lint"
   },
   "dependencies": {
+    "@hello-pangea/dnd": "^18.0.1",
+    "@next-auth/prisma-adapter": "^1.0.7",
+    "@tiptap/extension-link": "^2.12.0",
+    "@tiptap/extension-text-align": "^2.12.0",
+    "@tiptap/extension-underline": "^2.12.0",
+    "@tiptap/react": "^2.12.0",
+    "@tiptap/starter-kit": "^2.12.0",
+    "bcrypt": "^5.1.1",
+    "bcryptjs": "^3.0.2",
+    "busboy": "^1.6.0",
+    "classnames": "^2.5.1",
+    "clsx": "^2.1.1",
+    "date-fns": "^4.1.0",
+    "formidable": "^3.5.4",
+    "framer-motion": "^12.10.4",
+    "mysql": "^2.18.1",
+    "mysql2": "^3.14.1",
+    "next": "^15.3.1",
+    "next-auth": "^4.24.11",
+    "prisma": "^6.7.0",
     "react": "^19.0.0",
+    "react-date-range": "^2.0.1",
     "react-dom": "^19.0.0",
-    "next": "15.2.1"
+    "util": "^0.12.5",
+    "zustand": "^5.0.4"
   },
   "devDependencies": {
+    "@eslint/eslintrc": "^3",
+    "@types/node": "22.13.9",
+    "@types/react": "19.0.10",
     "eslint": "^9",
     "eslint-config-next": "15.2.1",
-    "@eslint/eslintrc": "^3"
+    "typescript": "^5.8.3"
   }
 }

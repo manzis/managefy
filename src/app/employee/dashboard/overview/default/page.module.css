@@ -1,0 +1,1728 @@
+
+  .main-container {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    flex-wrap: nowrap;
+    position: relative;
+    margin: 0 auto;
+    background: #fbfbfb;
+  }
+  .frame-1 {
+    display: flex;
+    align-items: flex-start;
+    align-self: stretch;
+    flex-wrap: nowrap;
+    flex-grow: 1;
+    flex-shrink: 0;
+    flex-basis: 0;
+    gap: 16px;
+    position: relative;
+    min-width: 0;
+    min-height: 0;
+    padding: 12px 0px;
+    z-index: 2;
+  }
+  .frame-2 {
+    display: flex;
+    align-items: flex-start;
+    flex-wrap: nowrap;
+    flex-grow: 1;
+    flex-shrink: 0;
+    flex-basis: 0;
+    gap: 16px;
+    position: relative;
+    z-index: 3;
+    height: 100%;
+  }
+  .frame-3 {
+    display: flex;
+    align-items: flex-start;
+    flex-wrap: nowrap;
+    flex-grow: 1;
+    flex-shrink: 0;
+    flex-basis: 0;
+    gap: 16px;
+    position: relative;
+    z-index: 4;
+    height: 100%;
+  }
+  .frame-4 {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-start;
+    flex-wrap: nowrap;
+    flex-grow: 1;
+    flex-shrink: 0;
+    flex-basis: 0;
+    gap: 8px;
+    position: relative;
+    z-index: 5;
+    height: 100%;
+  }
+  .frame-5 {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    align-self: stretch;
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+    gap: 12px;
+    position: relative;
+    background: #ffffff;
+    z-index: 6;
+  }
+  .frame-6 {
+    display: flex;
+    align-items: center;
+    flex-wrap: nowrap;
+    flex-grow: 1;
+    flex-shrink: 0;
+    flex-basis: 0;
+    gap: 16px;
+    position: relative;
+    padding-left: 24px;
+    padding-top:8px;
+    padding-bottom: 8px;
+    padding-right: 24px;
+    background: #fff5f5;
+    border: 1.4px solid rgba(0, 0, 0, 0.04);
+    z-index: 7;
+    overflow: hidden;
+    border-radius: 8px;
+  }
+  .frame-7 {
+    display: flex;
+    align-items: center;
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+    gap: 16px;
+    position: relative;
+    width: 367px;
+    z-index: 8;
+  }
+  .icon-text {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    flex-shrink: 0;
+    gap: 4px;
+    position: relative;
+    width: 367px;
+    z-index: 9;
+    border-radius: 8px;
+  }
+  .system-changed {
+    display: flex;
+    align-items: flex-start;
+    justify-content: flex-start;
+    align-self: stretch;
+    flex-basis: auto;
+    position: relative;
+    width: 367px;
+    color: #1c1c1c;
+    font-family: Inter, var(--default-font-family);
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 20px;
+    text-align: left;
+    white-space: nowrap;
+    z-index: 10;
+  }
+  .button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+    gap: 4px;
+    position: relative;
+    width: 53px;
+    padding: 4px 8px 4px 8px;
+    background: #ffffff;
+    border: 1px solid rgba(0, 0, 0, 0.1);
+    z-index: 11;
+    border-radius: 8px;
+  }
+  .text {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+    position: relative;
+    width: 37px;
+    z-index: 12;
+    border-radius: 8px;
+  }
+  .text-8 {
+    align-self: stretch;
+    flex-shrink: 0;
+    flex-basis: auto;
+    position: relative;
+    height: 20px;
+    color: #000000;
+    font-family: Inter, var(--default-font-family);
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 20px;
+    text-align: center;
+    white-space: nowrap;
+    z-index: 13;
+  }
+  .x {
+    display: flex;
+    align-items: center;
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+    gap: 10px;
+    position: absolute;
+    width: 32px;
+    height: 32px;
+    top: 8px;
+    left: 1113px;
+    padding: 8px 8px 8px 8px;
+    z-index: 14;
+    overflow: hidden;
+    border-radius: 8px;
+  }
+  .x-9 {
+    flex-shrink: 0;
+    position: relative;
+    width: 16px;
+    height: 16px;
+    background: url(https://codia-f2c.s3.us-west-1.amazonaws.com/image/2025-06-22/Tp34Rd4w34.png)
+      no-repeat center;
+    background-size: cover;
+    z-index: 15;
+    overflow: hidden;
+  }
+  .frame-a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    align-self: stretch;
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+    gap: 12px;
+    position: relative;
+    background: #ffffff;
+    z-index: 16;
+  }
+  .frame-b {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    flex-wrap: nowrap;
+    flex-grow: 1;
+    flex-shrink: 0;
+    flex-basis: 0;
+    gap: 16px;
+    position: relative;
+    padding: 32px 32px 32px 32px;
+    background: #f5f8ff;
+    border: 1.4px solid rgba(0, 0, 0, 0.04);
+    z-index: 17;
+    overflow: hidden;
+    border-radius: 16px;
+  }
+  .frame-c {
+    display: flex;
+    align-items: center;
+    align-self: stretch;
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+    gap: 16px;
+    position: relative;
+    z-index: 18;
+  }
+  .augmented-reality {
+    flex-shrink: 0;
+    position: relative;
+    width: 101px;
+    height: 101px;
+    background: url(https://codia-f2c.s3.us-west-1.amazonaws.com/image/2025-06-22/gbSWUyut5F.png)
+      no-repeat center;
+    background-size: cover;
+    z-index: 19;
+  }
+  .frame-d {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    flex-wrap: nowrap;
+    flex-grow: 1;
+    flex-shrink: 0;
+    flex-basis: 0;
+    gap: 16px;
+    position: relative;
+    z-index: 20;
+  }
+  .frame-e {
+    display: flex;
+    align-items: center;
+    align-self: stretch;
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+    gap: 24px;
+    position: relative;
+    z-index: 21;
+  }
+  .icon-text-f {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    flex-grow: 1;
+    flex-shrink: 0;
+    flex-basis: 0;
+    gap: 4px;
+    position: relative;
+    z-index: 22;
+    border-radius: 8px;
+  }
+  .text-10 {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    flex-wrap: nowrap;
+    flex-grow: 1;
+    flex-basis: 0;
+    position: relative;
+    z-index: 23;
+    border-radius: 8px;
+  }
+  .text-11 {
+    align-self: stretch;
+    flex-shrink: 0;
+    position: relative;
+    width: 975px;
+    height: 20px;
+    font-family: Inter, var(--default-font-family);
+    font-size: 18px;
+    font-weight: 500;
+    line-height: 20px;
+    text-align: left;
+    text-overflow: initial;
+    white-space: nowrap;
+    z-index: 24;
+  }
+  .hello {
+    position: relative;
+    color: #1c1c1c;
+    font-family: Inter, var(--default-font-family);
+    font-size: 18px;
+    font-weight: 400;
+    line-height: 20px;
+    text-align: left;
+  }
+  .manjish {
+    position: relative;
+    color: #1c1c1c;
+    font-family: Inter, var(--default-font-family);
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 20px;
+    text-align: left;
+  }
+  .empty {
+    position: relative;
+    color: #1c1c1c;
+    font-family: Inter, var(--default-font-family);
+    font-size: 18px;
+    font-weight: 500;
+    line-height: 20px;
+    text-align: left;
+  }
+  .good-morning {
+    position: relative;
+    color: #1c1c1c;
+    font-family: Inter, var(--default-font-family);
+    font-size: 18px;
+    font-weight: 300;
+    line-height: 20px;
+    text-align: left;
+  }
+  .frame-12 {
+    display: flex;
+    align-items: center;
+    align-self: stretch;
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+    gap: 24px;
+    position: relative;
+    z-index: 25;
+  }
+  .icon-text-13 {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    flex-grow: 1;
+    flex-shrink: 0;
+    flex-basis: 0;
+    gap: 4px;
+    position: relative;
+    z-index: 26;
+    border-radius: 8px;
+  }
+  .text-14 {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    flex-wrap: nowrap;
+    flex-grow: 1;
+    flex-basis: 0;
+    position: relative;
+    z-index: 27;
+    border-radius: 8px;
+  }
+  .text-15 {
+    align-self: stretch;
+    flex-shrink: 0;
+    flex-basis: auto;
+    position: relative;
+    height: 20px;
+    color: #1c1c1c;
+    font-family: Inter, var(--default-font-family);
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 20px;
+    text-align: left;
+    white-space: nowrap;
+    z-index: 28;
+  }
+  .frame-16 {
+    display: flex;
+    align-items: flex-start;
+    align-self: stretch;
+    flex-wrap: nowrap;
+    flex-grow: 1;
+    flex-shrink: 0;
+    flex-basis: 0;
+    gap: 8px;
+    position: relative;
+    min-height: 0;
+    z-index: 29;
+  }
+  .frame-17 {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    align-self: stretch;
+    flex-wrap: nowrap;
+    flex-grow: 1;
+    flex-shrink: 0;
+    flex-basis: 0;
+    gap: 16px;
+    position: relative;
+    padding: 24px;
+    border: 1.4px solid rgba(0, 0, 0, 0.04);
+    z-index: 30;
+    border-radius: 16px;
+  }
+  .frame-18 {
+    display: flex;
+    align-items: center;
+    align-self: stretch;
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+    gap: 24px;
+    position: relative;
+    z-index: 31;
+  }
+  .icon-text-19 {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    flex-grow: 1;
+    flex-shrink: 0;
+    flex-basis: 0;
+    gap: 4px;
+    position: relative;
+    z-index: 32;
+    border-radius: 8px;
+  }
+  .icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: nowrap;
+    position: relative;
+    width: 20px;
+    z-index: 33;
+    border-radius: 8px;
+  }
+  .stack {
+    flex-shrink: 0;
+    position: relative;
+    width: 20px;
+    height: 20px;
+    background: url(https://codia-f2c.s3.us-west-1.amazonaws.com/image/2025-06-22/xhYCOPnk6G.png)
+      no-repeat center;
+    background-size: cover;
+    z-index: 34;
+  }
+  .text-1a {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    flex-wrap: nowrap;
+    flex-grow: 1;
+    flex-basis: 0;
+    position: relative;
+    z-index: 35;
+    border-radius: 8px;
+  }
+  .text-1b {
+    align-self: stretch;
+    flex-shrink: 0;
+    flex-basis: auto;
+    position: relative;
+    height: 20px;
+    color: #1c1c1c;
+    font-family: Inter, var(--default-font-family);
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 20px;
+    text-align: left;
+    white-space: nowrap;
+    z-index: 36;
+  }
+  .frame-1c {
+    display: flex;
+    align-items: center;
+    align-self: stretch;
+    flex-wrap: nowrap;
+    flex-grow: 1;
+    flex-shrink: 0;
+    flex-basis: 0;
+    gap: 16px;
+    position: relative;
+    z-index: 37;
+  }
+  .frame-1d {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    align-self: stretch;
+    flex-wrap: nowrap;
+    flex-grow: 1;
+    flex-shrink: 0;
+    flex-basis: 0;
+    gap: 16px;
+    position: relative;
+    z-index: 38;
+  }
+  .frame-1e {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    align-self: stretch;
+    flex-wrap: nowrap;
+    flex-grow: 1;
+    flex-shrink: 0;
+    flex-basis: 0;
+    gap: 12px;
+    position: relative;
+    padding: 32px 32px 32px 32px;
+    background: #161616;
+    border: 1.4px solid rgba(0, 0, 0, 0.01);
+    z-index: 39;
+    overflow: hidden;
+    border-radius: 12px;
+    box-shadow: 0 0 1px 0 rgba(0, 0, 0, 0.06);
+  }
+  .frame-1f {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    align-self: stretch;
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+    gap: 10px;
+    position: relative;
+    z-index: 40;
+  }
+  .folder {
+    flex-shrink: 0;
+    position: relative;
+    width: 32px;
+    height: 32px;
+    background: url(https://codia-f2c.s3.us-west-1.amazonaws.com/image/2025-06-22/YdyZ3S7N45.png)
+      no-repeat center;
+    background-size: cover;
+    z-index: 41;
+    overflow: hidden;
+  }
+  .total-task-assigned {
+    align-self: stretch;
+    flex-shrink: 0;
+    flex-basis: auto;
+    position: relative;
+    height: 17px;
+    color: #ffffff;
+    font-family: Inter, var(--default-font-family);
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 16.943px;
+    text-align: left;
+    white-space: nowrap;
+    z-index: 42;
+  }
+  .frame-20 {
+    display: flex;
+    align-items: center;
+    align-self: stretch;
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+    gap: 6px;
+    position: relative;
+    z-index: 43;
+  }
+  .frame-21 {
+    display: flex;
+    align-items: flex-start;
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+    gap: 6px;
+    position: relative;
+    width: 61px;
+    z-index: 44;
+  }
+  .text-a {
+    flex-shrink: 0;
+    flex-basis: auto;
+    position: relative;
+    height: 58px;
+    color: #ffffff;
+    font-family: Inter, var(--default-font-family);
+    font-size: 48px;
+    font-weight: 500;
+    line-height: 58px;
+    text-align: left;
+    white-space: nowrap;
+    z-index: 45;
+  }
+  .frame-22 {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    align-self: stretch;
+    flex-wrap: nowrap;
+    flex-grow: 1;
+    flex-shrink: 0;
+    flex-basis: 0;
+    gap: 12px;
+    position: relative;
+    padding: 32px 32px 32px 32px;
+    background: #fff5f5;
+    border: 1.4px solid rgba(0, 0, 0, 0.01);
+    z-index: 46;
+    overflow: hidden;
+    border-radius: 12px;
+    box-shadow: 0 0 1px 0 rgba(0, 0, 0, 0.06);
+  }
+  .frame-23 {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    align-self: stretch;
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+    gap: 10px;
+    position: relative;
+    z-index: 47;
+  }
+  .folder-24 {
+    flex-shrink: 0;
+    position: relative;
+    width: 32px;
+    height: 32px;
+    background: url(https://codia-f2c.s3.us-west-1.amazonaws.com/image/2025-06-22/A0FeXGiw8e.png)
+      no-repeat center;
+    background-size: cover;
+    z-index: 48;
+    overflow: hidden;
+  }
+  .total-task-approved {
+    align-self: stretch;
+    flex-shrink: 0;
+    flex-basis: auto;
+    position: relative;
+    height: 17px;
+    color: #000000;
+    font-family: Inter, var(--default-font-family);
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 16.943px;
+    text-align: left;
+    white-space: nowrap;
+    z-index: 49;
+  }
+  .frame-25 {
+    display: flex;
+    align-items: center;
+    align-self: stretch;
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+    gap: 6px;
+    position: relative;
+    z-index: 50;
+  }
+  .frame-26 {
+    display: flex;
+    align-items: flex-start;
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+    gap: 6px;
+    position: relative;
+    width: 61px;
+    z-index: 51;
+  }
+  .text-c {
+    flex-shrink: 0;
+    flex-basis: auto;
+    position: relative;
+    height: 58px;
+    color: #6e6e6e;
+    font-family: Inter, var(--default-font-family);
+    font-size: 48px;
+    font-weight: 500;
+    line-height: 58px;
+    text-align: left;
+    white-space: nowrap;
+    z-index: 52;
+  }
+  .frame-27 {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    align-self: stretch;
+    flex-wrap: nowrap;
+    flex-grow: 1;
+    flex-shrink: 0;
+    flex-basis: 0;
+    gap: 16px;
+    position: relative;
+    z-index: 53;
+  }
+  .frame-28 {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    align-self: stretch;
+    flex-wrap: nowrap;
+    flex-grow: 1;
+    flex-shrink: 0;
+    flex-basis: 0;
+    gap: 12px;
+    position: relative;
+    padding: 32px 32px 32px 32px;
+    background: #efffec;
+    border: 1.4px solid rgba(0, 0, 0, 0.01);
+    z-index: 54;
+    overflow: hidden;
+    border-radius: 12px;
+    box-shadow: 0 0 1px 0 rgba(0, 0, 0, 0.06);
+  }
+  .frame-29 {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    align-self: stretch;
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+    gap: 10px;
+    position: relative;
+    z-index: 55;
+  }
+  .folder-2a {
+    flex-shrink: 0;
+    position: relative;
+    width: 32px;
+    height: 32px;
+    background: url(https://codia-f2c.s3.us-west-1.amazonaws.com/image/2025-06-22/wWhQEwJ85L.png)
+      no-repeat center;
+    background-size: cover;
+    z-index: 56;
+    overflow: hidden;
+  }
+  .total-task-completed {
+    align-self: stretch;
+    flex-shrink: 0;
+    flex-basis: auto;
+    position: relative;
+    height: 17px;
+    color: #000000;
+    font-family: Inter, var(--default-font-family);
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 16.943px;
+    text-align: left;
+    white-space: nowrap;
+    z-index: 57;
+  }
+  .frame-2b {
+    display: flex;
+    align-items: center;
+    align-self: stretch;
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+    gap: 6px;
+    position: relative;
+    z-index: 58;
+  }
+  .frame-2c {
+    display: flex;
+    align-items: flex-start;
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+    gap: 6px;
+    position: relative;
+    width: 61px;
+    z-index: 59;
+  }
+  .text-20 {
+    flex-shrink: 0;
+    flex-basis: auto;
+    position: relative;
+    height: 58px;
+    color: #6e6e6e;
+    font-family: Inter, var(--default-font-family);
+    font-size: 48px;
+    font-weight: 500;
+    line-height: 58px;
+    text-align: left;
+    white-space: nowrap;
+    z-index: 60;
+  }
+  .frame-2d {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    align-self: stretch;
+    flex-wrap: nowrap;
+    flex-grow: 1;
+    flex-shrink: 0;
+    flex-basis: 0;
+    gap: 12px;
+    position: relative;
+    padding: 32px 32px 32px 32px;
+    background: #f5f6ff;
+    border: 1.4px solid rgba(0, 0, 0, 0.01);
+    z-index: 61;
+    overflow: hidden;
+    border-radius: 12px;
+    box-shadow: 0 0 1px 0 rgba(0, 0, 0, 0.06);
+  }
+  .frame-2e {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    align-self: stretch;
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+    gap: 10px;
+    position: relative;
+    z-index: 62;
+  }
+  .folder-2f {
+    flex-shrink: 0;
+    position: relative;
+    width: 32px;
+    height: 32px;
+    background: url(https://codia-f2c.s3.us-west-1.amazonaws.com/image/2025-06-22/GnkJszjnov.png)
+      no-repeat center;
+    background-size: cover;
+    z-index: 63;
+    overflow: hidden;
+  }
+  .performance-score {
+    align-self: stretch;
+    flex-shrink: 0;
+    flex-basis: auto;
+    position: relative;
+    height: 17px;
+    color: #000000;
+    font-family: Inter, var(--default-font-family);
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 16.943px;
+    text-align: left;
+    white-space: nowrap;
+    z-index: 64;
+  }
+  .frame-30 {
+    display: flex;
+    align-items: center;
+    align-self: stretch;
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+    gap: 6px;
+    position: relative;
+    z-index: 65;
+  }
+  .frame-31 {
+    display: flex;
+    align-items: flex-start;
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+    gap: 6px;
+    position: relative;
+    width: 61px;
+    z-index: 66;
+  }
+  .text-20-32 {
+    flex-shrink: 0;
+    flex-basis: auto;
+    position: relative;
+    height: 58px;
+    color: #6e6e6e;
+    font-family: Inter, var(--default-font-family);
+    font-size: 48px;
+    font-weight: 500;
+    line-height: 58px;
+    text-align: left;
+    white-space: nowrap;
+    z-index: 67;
+  }
+  .frame-33 {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    align-self: stretch;
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+    gap: 12px;
+    position: relative;
+    width: 625px;
+    z-index: 68;
+  }
+  .frame-34 {
+    display: flex;
+    align-items: flex-start;
+    flex-wrap: nowrap;
+    flex-grow: 1;
+    flex-shrink: 0;
+    flex-basis: 0;
+    gap: 12px;
+    position: relative;
+    width: 100%;
+    z-index: 69;
+  }
+  .frame-35 {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    align-self: stretch;
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+    gap: 16px;
+    position: relative;
+    width: 100%;
+    border: 1.4px solid rgba(0, 0, 0, 0.04);
+    z-index: 70;
+    overflow: hidden;
+    border-radius: 16px;
+  }
+  .frame-36 {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    align-self: stretch;
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+    gap: 16px;
+    position: relative;
+    min-width: 0;
+    padding: 24px;
+    z-index: 71;
+  }
+
+  .task_container{
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    position: relative;
+  }
+  .frame-37 {
+    display: flex;
+    align-items: center;
+    align-self: stretch;
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+    gap: 24px;
+    position: relative;
+    z-index: 72;
+  }
+  .icon-text-38 {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    flex-grow: 1;
+    flex-shrink: 0;
+    flex-basis: 0;
+    gap: 4px;
+    position: relative;
+    z-index: 73;
+    border-radius: 8px;
+  }
+  .icon-39 {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: nowrap;
+    position: relative;
+    width: 20px;
+    z-index: 74;
+    border-radius: 8px;
+  }
+  .stack-3a {
+    flex-shrink: 0;
+    position: relative;
+    width: 20px;
+    height: 20px;
+    background: url(https://codia-f2c.s3.us-west-1.amazonaws.com/image/2025-06-22/cQH8is8i4k.png)
+      no-repeat center;
+    background-size: cover;
+    z-index: 75;
+  }
+  .text-3b {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    flex-wrap: nowrap;
+    flex-grow: 1;
+    flex-basis: 0;
+    position: relative;
+    z-index: 76;
+    border-radius: 8px;
+  }
+  .task-assigned-to-you {
+    align-self: stretch;
+    flex-shrink: 0;
+    flex-basis: auto;
+    position: relative;
+    height: 20px;
+    color: #1c1c1c;
+    font-family: Inter, var(--default-font-family);
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 20px;
+    text-align: left;
+    white-space: nowrap;
+    z-index: 77;
+  }
+  .frame-3c {
+    display: flex;
+    align-items: center;
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+    gap: 12px;
+    position: relative;
+    width: 272px;
+    z-index: 78;
+  }
+  .frame-3d {
+    display: flex;
+    align-items: center;
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+    gap: 6px;
+    position: relative;
+    width: 160px;
+    z-index: 79;
+  }
+  .search {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    flex-shrink: 0;
+    gap: 8px;
+    position: relative;
+    padding: 4px 8px 4px 8px;
+    background: rgba(255, 255, 255, 0.4);
+    border: 1px solid rgba(28, 28, 28, 0.1);
+    z-index: 80;
+    border-radius: 8px;
+  }
+  .icon-text-3e {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px;
+    position: relative;
+    width: 116px;
+    z-index: 81;
+    border-radius: 8px;
+  }
+  .icon-set {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: nowrap;
+    position: relative;
+    width: 16px;
+    z-index: 82;
+    border-radius: 8px;
+  }
+  .search-3f {
+    flex-shrink: 0;
+    position: relative;
+    width: 16px;
+    height: 16px;
+    background: url(https://codia-f2c.s3.us-west-1.amazonaws.com/image/2025-06-22/JD5O78ncDE.png)
+      no-repeat center;
+    background-size: cover;
+    z-index: 83;
+  }
+  .text-40 {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    flex-wrap: nowrap;
+    flex-grow: 1;
+    flex-basis: 0;
+    position: relative;
+    min-width: 0;
+    z-index: 84;
+    border-radius: 8px;
+  }
+  .text-search {
+    align-self: stretch;
+    flex-shrink: 0;
+    flex-basis: auto;
+    position: relative;
+    height: 20px;
+    color: rgba(28, 28, 28, 0.2);
+    font-family: Inter, var(--default-font-family);
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 20px;
+    text-align: left;
+    white-space: nowrap;
+    z-index: 85;
+  }
+  .text-41 {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    flex-wrap: nowrap;
+    position: relative;
+    width: 20px;
+    z-index: 86;
+    border-radius: 8px;
+  }
+  .text-command {
+    align-self: stretch;
+    flex-shrink: 0;
+    flex-basis: auto;
+    position: relative;
+    height: 20px;
+    color: rgba(28, 28, 28, 0.2);
+    font-family: Inter, var(--default-font-family);
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 20px;
+    text-align: left;
+    white-space: nowrap;
+    z-index: 87;
+  }
+  .frame-42 {
+    display: flex;
+    align-items: center;
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+    gap: 6px;
+    position: relative;
+    width: 100px;
+    z-index: 88;
+  }
+  .group {
+    display: flex;
+    align-items: flex-start;
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+    gap: 10px;
+    position: relative;
+    width: 100px;
+    z-index: 89;
+    border-radius: 8px;
+  }
+  .frame-43 {
+    display: flex;
+    align-items: center;
+    flex-wrap: nowrap;
+    flex-grow: 1;
+    flex-shrink: 0;
+    flex-basis: 0;
+    gap: 8px;
+    position: relative;
+    min-width: 0;
+    z-index: 90;
+  }
+  .button-44 {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+    gap: 4px;
+    position: relative;
+    width: 28px;
+    padding: 4px 4px 4px 4px;
+    z-index: 91;
+    border-radius: 8px;
+  }
+  .icon-set-45 {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+    gap: 4px;
+    position: relative;
+    width: 20px;
+    z-index: 92;
+    border-radius: 8px;
+  }
+  .add {
+    flex-shrink: 0;
+    position: relative;
+    width: 20px;
+    height: 20px;
+    background: url(https://codia-f2c.s3.us-west-1.amazonaws.com/image/2025-06-22/mr8u72pqtG.png)
+      no-repeat center;
+    background-size: cover;
+    z-index: 93;
+  }
+  .button-46 {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+    gap: 4px;
+    position: relative;
+    width: 28px;
+    padding: 4px 4px 4px 4px;
+    z-index: 94;
+    border-radius: 8px;
+  }
+  .icon-set-47 {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+    gap: 4px;
+    position: relative;
+    width: 20px;
+    z-index: 95;
+    border-radius: 8px;
+  }
+  .arrows-down-up {
+    flex-shrink: 0;
+    position: relative;
+    width: 20px;
+    height: 20px;
+    background: url(https://codia-f2c.s3.us-west-1.amazonaws.com/image/2025-06-22/fbKuEqpHBh.png)
+      no-repeat center;
+    background-size: cover;
+    z-index: 96;
+  }
+  .content {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    align-self: stretch;
+    flex-wrap: wrap;
+    flex-shrink: 0;
+    position: relative;
+    min-height: 40px;
+    padding: 8px 12px 8px 12px;
+    border-bottom: 1.4px solid rgba(0, 0, 0, 0.04);
+    opacity: 0.7;
+    z-index: 97;
+    text-decoration: none;
+  }
+
+  .content:hover{
+    cursor: pointer;
+  }
+  .frame-48 {
+    display: flex;
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: 12px;
+    position: relative;
+    width: 143px;
+    z-index: 98;
+  }
+  .icon-set-49 {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+    position: relative;
+    width: 16px;
+    z-index: 99;
+    border-radius: 8px;
+  }
+  .clipboard-text {
+    flex-shrink: 0;
+    position: relative;
+    width: 16px;
+    height: 16px;
+    background: url(https://codia-f2c.s3.us-west-1.amazonaws.com/image/2025-06-22/VGOvj67sHK.png)
+      no-repeat center;
+    background-size: cover;
+    z-index: 100;
+  }
+  .text-4a {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+    position: relative;
+    width: 115px;
+    z-index: 101;
+    border-radius: 8px;
+  }
+  .nest-lane-olivette {
+    align-self: stretch;
+    flex-shrink: 0;
+    flex-basis: auto;
+    position: relative;
+    height: 18px;
+    color: #000000;
+    font-family: Inter, var(--default-font-family);
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 18px;
+    text-align: left;
+    white-space: nowrap;
+    z-index: 102;
+  }
+  .frame-4b {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: nowrap;
+    gap: 6px;
+    position: relative;
+    width: 142px;
+    z-index: 103;
+  }
+  .status {
+    flex-shrink: 0;
+    flex-basis: auto;
+    position: relative;
+    height: 12px;
+    color: #000000;
+    font-family: Inter, var(--default-font-family);
+    font-size: 10px;
+    font-weight: 400;
+    line-height: 12px;
+    text-align: left;
+    white-space: nowrap;
+    z-index: 104;
+  }
+  .frame-4c {
+    display: flex;
+    align-items: flex-start;
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+    gap: 10px;
+    position: relative;
+    width: 70px;
+    padding: 4px 8px 4px 8px;
+    background: #e2ffe8;
+    z-index: 105;
+    overflow: hidden;
+    border-radius: 100px;
+  }
+  .in-progress {
+    flex-shrink: 0;
+    flex-basis: auto;
+    position: relative;
+    height: 12px;
+    color: #000000;
+    font-family: Inter, var(--default-font-family);
+    font-size: 10px;
+    font-weight: 400;
+    line-height: 12px;
+    text-align: left;
+    white-space: nowrap;
+    z-index: 106;
+  }
+  .frame-4d {
+    display: flex;
+    align-items: flex-start;
+    flex-wrap: nowrap;
+    gap: 4px;
+    position: relative;
+    width: 113px;
+    z-index: 107;
+  }
+  .button-4e {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+    gap: 2px;
+    position: relative;
+    width: 31px;
+    height: 24px;
+    padding: 2px 6px 2px 6px;
+    z-index: 108;
+    border-radius: 8px;
+  }
+  .paperclip-horizontal {
+    flex-shrink: 0;
+    position: relative;
+    width: 10px;
+    height: 10px;
+    background: url(https://codia-f2c.s3.us-west-1.amazonaws.com/image/2025-06-22/Vjn0oScaqa.png)
+      no-repeat center;
+    background-size: cover;
+    z-index: 109;
+    overflow: hidden;
+  }
+  .span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    flex-basis: auto;
+    position: relative;
+    width: 7px;
+    height: 20px;
+    color: #000000;
+    font-family: Inter, var(--default-font-family);
+    font-size: 10px;
+    font-weight: 400;
+    line-height: 20px;
+    text-align: center;
+    white-space: nowrap;
+    z-index: 110;
+  }
+  .button-4f {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+    gap: 2px;
+    position: relative;
+    width: 78px;
+    padding: 2px 6px 2px 6px;
+    z-index: 111;
+    border-radius: 8px;
+  }
+  .calendar-blank {
+    flex-shrink: 0;
+    position: relative;
+    width: 10px;
+    height: 10px;
+    background: url(https://codia-f2c.s3.us-west-1.amazonaws.com/image/2025-06-22/3tXLJ9k9s8.png)
+      no-repeat center;
+    background-size: cover;
+    z-index: 112;
+    overflow: hidden;
+  }
+  .text-50 {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+    position: relative;
+    width: 54px;
+    z-index: 113;
+    border-radius: 8px;
+  }
+  .span-51 {
+    align-self: stretch;
+    flex-shrink: 0;
+    flex-basis: auto;
+    position: relative;
+    height: 20px;
+    color: rgba(0, 0, 0, 0.8);
+    font-family: Inter, var(--default-font-family);
+    font-size: 10px;
+    font-weight: 400;
+    line-height: 20px;
+    text-align: center;
+    white-space: nowrap;
+    z-index: 114;
+  }
+  .content-52 {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    align-self: stretch;
+    flex-wrap: wrap;
+    flex-shrink: 0;
+    position: relative;
+    min-height: 40px;
+    padding: 8px 12px 8px 12px;
+    border-bottom: 1.4px solid rgba(0, 0, 0, 0.05);
+    opacity: 0.7;
+    z-index: 115;
+  }
+
+  .content:hover,.content-52:hover{
+    background-color:#f5f8ff;
+  }
+  .frame-53 {
+    display: flex;
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: 12px;
+    position: relative;
+    width: 143px;
+    z-index: 116;
+  }
+  .icon-set-54 {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+    position: relative;
+    width: 16px;
+    z-index: 117;
+    border-radius: 8px;
+  }
+  .clipboard-text-55 {
+    flex-shrink: 0;
+    position: relative;
+    width: 16px;
+    height: 16px;
+    background: url(https://codia-f2c.s3.us-west-1.amazonaws.com/image/2025-06-22/TfMhECc5ya.png)
+      no-repeat center;
+    background-size: cover;
+    z-index: 118;
+  }
+  .text-56 {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+    position: relative;
+    width: 115px;
+    z-index: 119;
+    border-radius: 8px;
+  }
+  .span-57 {
+    align-self: stretch;
+    flex-shrink: 0;
+    flex-basis: auto;
+    position: relative;
+    height: 18px;
+    color: #000000;
+    font-family: Inter, var(--default-font-family);
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 18px;
+    text-align: left;
+    white-space: nowrap;
+    z-index: 120;
+  }
+  .frame-58 {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: nowrap;
+    gap: 6px;
+    position: relative;
+    width: 142px;
+    z-index: 121;
+  }
+  .span-59 {
+    flex-shrink: 0;
+    flex-basis: auto;
+    position: relative;
+    height: 12px;
+    color: #000000;
+    font-family: Inter, var(--default-font-family);
+    font-size: 10px;
+    font-weight: 400;
+    line-height: 12px;
+    text-align: left;
+    white-space: nowrap;
+    z-index: 122;
+  }
+  .frame-5a {
+    display: flex;
+    align-items: flex-start;
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+    gap: 10px;
+    position: relative;
+    width: 70px;
+    padding: 4px 8px 4px 8px;
+    background: #e2ffe8;
+    z-index: 123;
+    overflow: hidden;
+    border-radius: 100px;
+  }
+  .span-5b {
+    flex-shrink: 0;
+    flex-basis: auto;
+    position: relative;
+    height: 12px;
+    color: #000000;
+    font-family: Inter, var(--default-font-family);
+    font-size: 10px;
+    font-weight: 400;
+    line-height: 12px;
+    text-align: left;
+    white-space: nowrap;
+    z-index: 124;
+  }
+  .frame-5c {
+    display: flex;
+    align-items: flex-start;
+    flex-wrap: nowrap;
+    gap: 4px;
+    position: relative;
+    width: 113px;
+    z-index: 125;
+  }
+  .button-5d {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+    gap: 2px;
+    position: relative;
+    width: 31px;
+    height: 24px;
+    padding: 2px 6px 2px 6px;
+    z-index: 126;
+    border-radius: 8px;
+  }
+  .paperclip-horizontal-5e {
+    flex-shrink: 0;
+    position: relative;
+    width: 10px;
+    height: 10px;
+    background: url(https://codia-f2c.s3.us-west-1.amazonaws.com/image/2025-06-22/zxtxd1NyJA.png)
+      no-repeat center;
+    background-size: cover;
+    z-index: 127;
+    overflow: hidden;
+  }
+  .span-5f {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    flex-basis: auto;
+    position: relative;
+    width: 7px;
+    height: 20px;
+    color: #000000;
+    font-family: Inter, var(--default-font-family);
+    font-size: 10px;
+    font-weight: 400;
+    line-height: 20px;
+    text-align: center;
+    white-space: nowrap;
+    z-index: 128;
+  }
+  .button-60 {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+    gap: 2px;
+    position: relative;
+    width: 78px;
+    padding: 2px 6px 2px 6px;
+    z-index: 129;
+    border-radius: 8px;
+  }
+  .calendar-blank-61 {
+    flex-shrink: 0;
+    position: relative;
+    width: 10px;
+    height: 10px;
+    background: url(https://codia-f2c.s3.us-west-1.amazonaws.com/image/2025-06-22/zLqNEgUOT9.png)
+      no-repeat center;
+    background-size: cover;
+    z-index: 130;
+    overflow: hidden;
+  }
+  .text-62 {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+    position: relative;
+    width: 54px;
+    z-index: 131;
+    border-radius: 8px;
+  }
+  .span-63 {
+    align-self: stretch;
+    flex-shrink: 0;
+    flex-basis: auto;
+    position: relative;
+    height: 20px;
+    color: rgba(0, 0, 0, 0.8);
+    font-family: Inter, var(--default-font-family);
+    font-size: 10px;
+    font-weight: 400;
+    line-height: 20px;
+    text-align: center;
+    white-space: nowrap;
+    z-index: 132;
+  }
+  .frame-64 {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    align-self: stretch;
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+    gap: 10px;
+    position: relative;
+    min-width: 0;
+  }
+  .line {
+    align-self: stretch;
+    flex-shrink: 0;
+    position: relative;
+    height: 1.4px;
+    background: url(https://codia-f2c.s3.us-west-1.amazonaws.com/image/2025-06-22/f0pfZtiaO0.png)
+      no-repeat center;
+    background-size: cover;
+    z-index: 1;
+  }
+  
