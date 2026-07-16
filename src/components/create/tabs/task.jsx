@@ -6,13 +6,13 @@ import useLoadingStore from '../../../store/loadingStore';
 import styles from '../create.module.css';
 import RichTextEditor from '../../RichTextEditor/RichTextEditor';
 import ProjectSelector from './components/projectSelector'; 
-import StatusSelector from './components/StatusSelector';
+import StatusSelector from './components/statusSelector';
 import PrioritySelector from './components/prioritySelector';
 import DueDateSelector from './components/dueDateSelector';
 import AssigneeSelector from './components/assigneeSelector';
 import TagsSelector from './components/tagsSelector';
 import { addDays } from 'date-fns';
-import Uploader from './components/Uploader';  // Adjust the import path if necessary
+import Uploader from './components/uploader';  // Adjust the import path if necessary
 import { useToast } from '../../toast/ToastContext'; 
 
 
@@ -157,7 +157,7 @@ const [uploadedFiles, setUploadedFiles] = useState([]);
         <div className={styles['button-1e']}>
           <input
             type="text"
-            className={styles['text-1f']}
+            className={`${styles['text-1f']} outline-none focus:outline-none focus:ring-0 w-full bg-transparent`}
             value={taskName}
             onChange={(e) => setTaskName(e.target.value)}
             placeholder="Task Name"
@@ -334,33 +334,31 @@ const [uploadedFiles, setUploadedFiles] = useState([]);
       </div>
 
       {/* Bottom Section */}
-      <div className={styles['frame-31']}>
-        <div className={styles['line-32']}></div>
-        <div className={styles['frame-33']}>
-          <div className={styles['frame-34']}>
+      <div className="mt-auto flex w-full flex-col pt-6">
+        <div className="mb-4 h-[1px] w-full bg-[#1c1c1c]/10" />
+        <div className="flex w-full items-center justify-between">
+          
+          {/* Left Side: Uploader */}
+          <Uploader
+            maxLinks={3}
+            maxDriveLinks={3}
+            allowedFileTypes={['image/png', 'image/jpeg', 'application/pdf', 'video/mp4']}
+            normalLinks={normalLinks}
+            setNormalLinks={setNormalLinks}
+            driveLinks={driveLinks}
+            setDriveLinks={setDriveLinks}
+            uploadedFiles={uploadedFiles}
+            setUploadedFiles={setUploadedFiles}
+          />
 
-            {/*normal link upload paste , add upto 3 links*/}
+          {/* Right Side: Action Button */}
+          <button 
+            onClick={handleSubmit} 
+            className="flex h-8 items-center justify-center rounded-[6px] bg-[#1c1c1c] px-5 text-[13px] font-medium text-white transition-colors hover:bg-black/80 shadow-[0_2px_4px_rgba(0,0,0,0.1)]"
+          >
+            Create Task
+          </button>
 
-            <Uploader
-  maxLinks={3}
-  maxDriveLinks={3}
-  allowedFileTypes={['image/png', 'image/jpeg', 'application/pdf', 'video/mp4']}
-  normalLinks={normalLinks}
-  setNormalLinks={setNormalLinks}
-  driveLinks={driveLinks}
-  setDriveLinks={setDriveLinks}
-  uploadedFiles={uploadedFiles}
-  setUploadedFiles={setUploadedFiles}
-/>
-
-
-<div className={styles['button-38']} onClick={handleSubmit} role="button" tabIndex={0}>
-  <div className={styles['text-39']}>
-    <span className={styles['text-3a']}>Create Task</span>
-  </div>
-</div>
-
-          </div>
         </div>
       </div>
     </>

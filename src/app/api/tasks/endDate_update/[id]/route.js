@@ -3,7 +3,7 @@ import { getServerSession } from 'next-auth';
 import { authOptions } from '../../../auth/[...nextauth]/route';
 
 export async function PUT(req, { params }) {
-  const taskId = params.id;
+  const { id: taskId } = await params;
 
   try {
     const { end_date } = await req.json();
@@ -31,7 +31,7 @@ export async function PUT(req, { params }) {
     }
 
     const userId = session.user.id;
-    const userName = session.user.name;
+    const userName = session.user.role === 'admin' && session.user.company_name ? session.user.company_name : session.user.name;
 
     // 📝 Insert into task_activity
     const activityMessage = `${userName} updated the task end date to "${end_date}"`;
@@ -41,6 +41,15 @@ export async function PUT(req, { params }) {
       'INSERT INTO task_activity (task_id, user_id, type, activity_message, created_at) VALUES (?, ?, ?, ?, NOW())',
       [taskId, userId, activityType, activityMessage]
     );
+
+    const { createNotification } = await import('../../../../../util/notificationHelper');
+    await createNotification({
+      type: 'task_update',
+      content: `updated the task end date to "${end_date}"`,
+      actor_id: parseInt(userId, 10),
+      task_id: parseInt(taskId, 10),
+      company_id: session.user.company_id ? parseInt(session.user.company_id, 10) : null
+    });
 
     return new Response(JSON.stringify({ id: taskId, end_date }), {
       status: 200,

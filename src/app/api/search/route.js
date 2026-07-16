@@ -1,7 +1,15 @@
 import { connectToDatabase } from '../../../../util/db';
+import { getServerSession } from 'next-auth';
+import { authOptions } from '../auth/[...nextauth]/route';
 
 export async function GET(request) {
   try {
+    const session = await getServerSession(authOptions);
+    if (!session || !session.user || !session.user.id) {
+      return new Response(JSON.stringify({ error: 'Unauthorized' }), { status: 401 });
+    }
+
+    const companyId = session.user.company_id || null;
     const url = new URL(request.url);
     const q = url.searchParams.get('q')?.trim() || '';
 
@@ -15,16 +23,19 @@ export async function GET(request) {
     const pool = await connectToDatabase();
     const likeQuery = `%${q}%`;
 
+    let companyFilter = companyId === null ? 'IS NULL' : '= ?';
+    let queryParams = companyId === null ? [likeQuery] : [likeQuery, companyId];
+
     // Fetch projects with space_id
     const [projects] = await pool.query(
-      'SELECT id, name, space_id FROM projects WHERE name LIKE ? ORDER BY name ASC',
-      [likeQuery]
+      `SELECT id, name, space_id FROM projects WHERE name LIKE ? AND company_id ${companyFilter} ORDER BY name ASC`,
+      queryParams
     );
 
     // Fetch spaces and rename 'label' -> 'name'
     const [spaces] = await pool.query(
-      'SELECT id, label FROM spaces WHERE label LIKE ? ORDER BY label ASC',
-      [likeQuery]
+      `SELECT id, label FROM spaces WHERE label LIKE ? AND company_id ${companyFilter} ORDER BY label ASC`,
+      queryParams
     );
     const formattedSpaces = spaces.map(space => ({
       id: space.id,
@@ -42,9 +53,9 @@ export async function GET(request) {
          FROM tasks t
          JOIN projects p ON t.project_id = p.id
          JOIN spaces s ON p.space_id = s.id
-         WHERE t.name LIKE ?
+         WHERE t.name LIKE ? AND t.company_id ${companyFilter}
          ORDER BY t.name ASC`,
-        [likeQuery]
+        queryParams
       );
       
 

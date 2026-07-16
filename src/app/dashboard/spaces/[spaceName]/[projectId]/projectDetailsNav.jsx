@@ -1,92 +1,91 @@
 'use client';
 
-import styles from './projectdetails.module.css';
+import { Plus, MoreHorizontal } from 'lucide-react';
 import useDialogStore from '../../../../../store/useDialogStore';
+import { useSession } from 'next-auth/react';
 
 export default function ProjectDetailsNav({ activeTab, onTabChange }) {
   const { openDialog } = useDialogStore();
+  const { data: session } = useSession();
+  const isAdmin = session?.user?.role === 'admin';
+
+  let tabs = [
+    { id: 'overview', label: 'Overview' },
+    { id: 'targets', label: 'Targets' },
+    { id: 'tasks', label: 'Tasks' },
+    { id: 'budget', label: 'Budget' },
+    { id: 'users', label: 'Users' },
+    { id: 'files', label: 'Files' },
+    { id: 'activity', label: 'Activity' },
+    { id: 'settings', label: 'Settings' }
+  ];
+
+  if (!isAdmin) {
+    tabs = tabs.filter(t => t.id !== 'budget' && t.id !== 'settings');
+  }
 
   return (
-    <div className={styles["frame-1e"]}>
-      <div className={styles["dashboard-top-tab"]}>
-        <div className={styles["group-1f"]}>
-          <div
-            className={`${styles["tap"]} ${activeTab === "overview" ? styles["active-tab"] : ""}`}
-            onClick={() => onTabChange("overview")}
-          >
-            <div className={styles["text-21"]}>
-              <span className={styles["overview"]}>Overview</span>
-            </div>
-          </div>
-
-          <div
-            className={`${styles["tap-22"]} ${activeTab === "tasks" ? styles["active-tab"] : ""}`}
-            onClick={() => onTabChange("tasks")}
-          >
-            <div className={styles["text-23"]}>
-              <span className={styles["text-targets"]}>Tasks</span>
-            </div>
-          </div>
-
-          <div
-            className={`${styles["tap-26"]} ${activeTab === "users" ? styles["active-tab"] : ""}`}
-            onClick={() => onTabChange("users")}
-          >
-            <div className={styles["text-27"]}>
-              <span className={styles["text-users"]}>Users</span>
-            </div>
-          </div>
-
-          <div
-            className={`${styles["tap-28"]} ${activeTab === "files" ? styles["active-tab"] : ""}`}
-            onClick={() => onTabChange("files")}
-          >
-            <div className={styles["text-29"]}>
-              <span className={styles["text-files"]}>Files</span>
-            </div>
-          </div>
-
-          <div
-            className={`${styles["tap-2a"]} ${activeTab === "activity" ? styles["active-tab"] : ""}`}
-            onClick={() => onTabChange("activity")}
-          >
-            <div className={styles["text-2b"]}>
-              <span className={styles["text-activity"]}>Activity</span>
-            </div>
-          </div>
-
-          <div
-            className={`${styles["tap-2c"]} ${activeTab === "settings" ? styles["active-tab"] : ""}`}
-            onClick={() => onTabChange("settings")}
-          >
-            <div className={styles["text-2d"]}>
-              <span className={styles["text-settings"]}>Settings</span>
-            </div>
-          </div>
-        </div>
-
-        {/* Buttons - unchanged */}
-        <div className={styles["group-2e"]}>
-          <div className={styles["button-2f"]} onClick={openDialog}>
-            <div className={styles["icon-30"]}>
-              <div className={styles["add-31"]}></div>
-            </div>
-            <div className={styles["text-32"]}>
-              <span className={styles["text-create-new"]}>Add task</span>
-            </div>
-          </div>
-          <div className={styles["button-33"]}>
-            <div className={styles["text-34"]}>
-              <span className={styles["text-add-target"]}>Add Target</span>
-            </div>
-          </div>
-          <div className={styles["button-35"]}>
-            <div className={styles["icon-36"]}>
-              <div className={styles["three-dots"]}></div>
-            </div>
-          </div>
-        </div>
+    <div className="w-full shrink-0 border-b border-gray-100 bg-white px-8 h-16 flex items-center justify-between z-10 sticky top-0">
+      
+      {/* Tabs */}
+      <div className="flex items-center gap-6 h-full">
+        {tabs.map((tab) => {
+          const isActive = activeTab === tab.id;
+          return (
+            <button
+              key={tab.id}
+              onClick={() => onTabChange(tab.id)}
+              className={`relative h-full px-1 flex items-center text-[14px] transition-colors ${
+                isActive 
+                  ? 'text-gray-900 font-medium' 
+                  : 'text-gray-400 hover:text-gray-600 font-normal'
+              }`}
+            >
+              {tab.label}
+              {isActive && (
+                <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-gray-900 rounded-t-full"></div>
+              )}
+            </button>
+          );
+        })}
       </div>
+
+      {/* Action Buttons */}
+      <div className="flex items-center gap-2">
+        
+        {activeTab === 'users' && (
+          <button 
+            className="flex items-center gap-1.5 px-4 py-2 text-[13px] font-semibold text-white bg-black hover:bg-gray-900 rounded-lg transition-colors shadow-sm"
+          >
+            <Plus className="w-4 h-4" />
+            Add User
+          </button>
+        )}
+
+        {activeTab === 'targets' && (
+          <button 
+            className="flex items-center gap-1.5 px-4 py-2 text-[13px] font-semibold text-white bg-black hover:bg-gray-900 rounded-lg transition-colors shadow-sm"
+          >
+            <Plus className="w-4 h-4" />
+            Add Target
+          </button>
+        )}
+
+        {activeTab === 'tasks' && (
+          <button 
+            onClick={() => openDialog('task')}
+            className="flex items-center gap-1.5 px-4 py-2 text-[13px] font-semibold text-white bg-black hover:bg-gray-900 rounded-lg transition-colors shadow-sm"
+          >
+            <Plus className="w-4 h-4" />
+            Add Task
+          </button>
+        )}
+
+        <button className="p-2 hover:bg-gray-100 rounded-lg text-gray-500 transition-colors bg-gray-50 border border-gray-200">
+          <MoreHorizontal className="w-4 h-4" />
+        </button>
+      </div>
+
     </div>
   );
 }

@@ -19,7 +19,12 @@ export default function TaskFiles() {
       try {
         const res = await fetch(`/api/tasks/files/${taskId}`);
         const data = await res.json();
-        setFiles(data);
+        if (Array.isArray(data)) {
+          setFiles(data);
+        } else {
+          console.error('API returned non-array:', data);
+          setFiles([]);
+        }
       } catch (err) {
         console.error('Failed to fetch files:', err);
       }

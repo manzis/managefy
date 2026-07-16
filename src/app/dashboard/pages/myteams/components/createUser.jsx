@@ -1,12 +1,31 @@
 'use client';
-import styles from './create.module.css';
 import { useState, useRef, useEffect } from 'react';
+import { motion } from 'framer-motion';
 import { useToast } from '../../../../../components/toast/ToastContext'; // Adjust path based on your setup
-
 
 export default function CreateUserForm({ onClose }) {
     const [uploadedImage, setUploadedImage] = useState(null);
     const { showToast } = useToast();
+
+    // Fetched Organization Data
+    const [departmentsList, setDepartmentsList] = useState([]);
+    const [positionsList, setPositionsList] = useState([]);
+
+    useEffect(() => {
+        const fetchOrgData = async () => {
+            try {
+                const [deptRes, posRes] = await Promise.all([
+                    fetch('/api/organization/departments'),
+                    fetch('/api/organization/positions')
+                ]);
+                if (deptRes.ok) setDepartmentsList(await deptRes.json());
+                if (posRes.ok) setPositionsList(await posRes.json());
+            } catch (error) {
+                console.error("Failed to load organization data:", error);
+            }
+        };
+        fetchOrgData();
+    }, []);
 
     const fileInputRef = useRef(null);
     const handleImageUpload = (event) => {
@@ -57,7 +76,8 @@ export default function CreateUserForm({ onClose }) {
     };
 
     const handleDepartmentSelect = (dept) => {
-        setSelectedDepartment(dept);
+        setSelectedDepartment(dept.name);
+        setFormData({ ...formData, department: dept.name, department_id: dept.id });
         setDepartmentDropdownOpen(false);
     };
 
@@ -66,8 +86,10 @@ export default function CreateUserForm({ onClose }) {
         idNo: "",
         email: "",
         department: "",
+        department_id: "",
         role: "",
         position: "",
+        position_id: "",
         phone: "",
         date: "",
         password: "",
@@ -124,7 +146,7 @@ export default function CreateUserForm({ onClose }) {
             newErrors.department = "Department is required";
         }
     
-        if (!formData.position.trim()) {
+        if (!formData.position_id) {
             newErrors.position = "Position is required";
         }
     
@@ -168,10 +190,12 @@ export default function CreateUserForm({ onClose }) {
         data.append("name", formData.name);
         data.append("idNo", formData.idNo);
         data.append("email", formData.email);
-        data.append("position", formData.position);
+        data.append("position", formData.position); // legacy
+        if (formData.position_id) data.append("position_id", formData.position_id);
         data.append("address", formData.address);
         data.append("role", selectedRole);
-        data.append("department", selectedDepartment);
+        data.append("department", formData.department); // legacy
+        if (formData.department_id) data.append("department_id", formData.department_id);
         data.append("phone", formData.phone);
         data.append("date", formData.date);
         data.append("password", formData.password);
@@ -201,248 +225,267 @@ export default function CreateUserForm({ onClose }) {
 
 
     return (
+        <div className="fixed inset-0 z-[1000] flex justify-end">
+            {/* Global Dark Overlay */}
+            <motion.div 
+                initial={{ opacity: 0 }} 
+                animate={{ opacity: 1 }} 
+                exit={{ opacity: 0 }} 
+                className="absolute inset-0 bg-black/40 backdrop-blur-[2px]"
+                onClick={onClose}
+            />
 
-        <div className={styles["frame-bb"]}>
-            <div className={styles["frame-bc"]}>
-                <span className={styles["create-user"]}>Create User</span>
-                <div className={styles["x"]} onClick={onClose}>
-                    <div className={styles["x-bd"]}></div>
+            {/* Sliding Panel */}
+            <motion.div
+                initial={{ x: "100%" }}
+                animate={{ x: 0 }}
+                exit={{ x: "100%" }}
+                transition={{ type: "spring", bounce: 0, duration: 0.4 }}
+                className="relative z-10 flex h-full w-[450px] flex-col bg-white shadow-2xl"
+            >
+                {/* Header */}
+                <div className="flex shrink-0 items-center justify-between border-b border-[#1c1c1c]/10 px-6 py-5">
+                    <span className="text-[18px] font-semibold tracking-tight text-[#1c1c1c]">Create User</span>
+                    <button onClick={onClose} className="flex h-8 w-8 items-center justify-center rounded-[6px] text-[#1c1c1c]/50 transition-colors hover:bg-[#f4f4f4] hover:text-[#1c1c1c]">
+                        <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
+                    </button>
                 </div>
-            </div>
 
-            <div className={styles["frame-be"]}>
-                <div className={styles["frame-bf"]}>
-                    <div
-                        className={styles["frame-c0"]}
-                        onClick={() => fileInputRef.current?.click()}
-                        style={{ cursor: 'pointer' }}
-                    >
-                        {uploadedImage ? (
-                            <img src={uploadedImage} alt="Profile" className={styles['upload-preview']} />
-                        ) : (
-                            <>
-                                <img src="/icons/upload.svg" className={styles['upload-icon']} />
-                                <span className={styles['upload-text']}>Upload photo</span>
-                            </>
-                        )}
-                        <input
-                            type="file"
-                            accept="image/*"
-                            ref={fileInputRef}
-                            onChange={handleImageUpload}
-                            style={{ display: 'none' }}
-                        />
-                    </div>
-
-
-                    <div className={styles["frame-c1"]}>
-                        <div className={styles["button-c2"]}>
-                            <div className={styles["identification-card"]}></div>
-                            <div className={styles["text-c3"]}>
-                                <input
-                                    type="text"
-                                    placeholder="Id no"
-                                    className={`${styles["text-d2"]} ${errors.idNo ? styles["error"] : ""}`}
-                                    value={formData.idNo}
-                                    onChange={(e) => setFormData({ ...formData, idNo: e.target.value })}
-                                />
-
-                            </div>
-                            {errors.idNo && <span className={styles["error-text"]}>{errors.idNo}</span>}
-                        </div>
-
-
-
-                        {/* 👇 Role Dropdown Section (updated text + onClick) */}
-                        <div className={styles["dropdown-wrapper"]} ref={roleRef}>
-                            <div className={styles["button-c4"]} onClick={() => setRoleDropdownOpen(!roleDropdownOpen)}>
-                                <div className={styles["bag-simple"]}></div>
-                                <div className={styles["text-c5"]}>
-                                    <span className={styles["text-assign-role"]}>{selectedRole}</span>
-                                </div>
-                                <div className={styles["icon-set-c6"]}>
-                                    <div className={styles["arrow-line-down"]}></div>
-                                </div>
-                            </div>
-                            {errors.role && <span className={styles["error-text"]}>{errors.role}</span>}
-                            {roleDropdownOpen && (
-                                <div className={styles["dropdown-menu"]}>
-                                    <div className={styles["dropdown-item"]} onClick={() => handleRoleSelect('Employee')}>Employee</div>
-                                    <div className={styles["dropdown-item"]} onClick={() => handleRoleSelect('Admin')}>Admin</div>
+                {/* Body / Scrollable Content */}
+                <div className="flex-1 overflow-y-auto px-6 py-6">
+                    {/* Upload Photo */}
+                    <div className="mb-8 flex flex-col items-center">
+                        <div 
+                            className="relative flex h-20 w-20 cursor-pointer items-center justify-center overflow-hidden rounded-full border border-dashed border-[#1c1c1c]/20 bg-[#fbfbfb] transition-colors hover:bg-[#f4f4f4]"
+                            onClick={() => fileInputRef.current?.click()}
+                        >
+                            {uploadedImage ? (
+                                <img src={uploadedImage} alt="Profile" className="h-full w-full object-cover" />
+                            ) : (
+                                <div className="flex flex-col items-center justify-center gap-1 text-[#1c1c1c]/50">
+                                    <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" /></svg>
                                 </div>
                             )}
+                            <input type="file" accept="image/*" ref={fileInputRef} onChange={handleImageUpload} className="hidden" />
                         </div>
-
-                        <div className={styles["button-c7"]} onClick={() => !isEditing && setIsEditing(true)}>
-      <div className={styles["icon-set-c8"]}>
-        <img src="/icons/lock.svg" alt="lock" className={styles["four-leaf-clover"]} />
-      </div>
-
-      <div className={styles["text-c9"]}>
-        {isEditing ? (
-          <div style={{ display: "flex", alignItems: "center" }}>
-           <input
-  type={showPassword ? "text" : "password"}
-  placeholder="Enter password"
-  className={`${styles["text-d2"]} ${errors.password ? styles["error"] : ""}`}
-  value={formData.password}
-  onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-/>
-
-            <img className={styles['icon-eye']}
-              src={showPassword ? "/icons/eye-open.svg" : "/icons/eye-close.svg"}
-              alt="toggle visibility"
-              onClick={(e) => {
-                e.stopPropagation(); // prevent triggering parent click
-                toggleShowPassword();
-              }}
-              style={{ cursor: "pointer", marginLeft: "8px" }}
-            />
-          </div>
-        ) : (
-          <span className={styles["text-create-login-id-pass"]}>
-            Create Login ID/Pass
-          </span>
-        )}
-      </div>
-      
-    </div>
-    {errors.password && <span className={styles["error-text"]}>{errors.password}</span>}
-
-
+                        {!uploadedImage && <span className="mt-2 text-[12px] font-medium text-[#1c1c1c]/50">Upload photo</span>}
                     </div>
-                </div>
 
-                <div className={styles["frame-ca"]}>
+                    <div className="flex flex-col gap-5">
+                        
+                        {/* ID Number */}
+                        <div>
+                            <label className="mb-1.5 block text-[13px] font-medium text-[#1c1c1c]/70">ID Number</label>
+                            <input
+                                type="text"
+                                placeholder="Id no"
+                                className={`active-input h-9 w-full px-3 text-[13px] text-[#1c1c1c] outline-none ${errors.idNo ? 'border-red-500' : ''}`}
+                                value={formData.idNo}
+                                onChange={(e) => setFormData({ ...formData, idNo: e.target.value })}
+                            />
+                            {errors.idNo && <p className="mt-1 text-[11px] text-red-500">{errors.idNo}</p>}
+                        </div>
 
-                    <div className={`${styles["input"]} ${styles["dropdown-wrapper"]}`} ref={deptRef} onClick={() => setDepartmentDropdownOpen(!departmentDropdownOpen)}>
-                        <div className={styles["text-cb"]}>
-                            <span className={styles["text-select-department"]}>Select Department</span>
-                        </div>
-                        <div className={styles["frame-cc"]} >
-                            <div className={styles["text-cd"]}>
-                                <span className={styles["text-ce"]}>{selectedDepartment}</span>
-                            </div>
-                            <div className={styles["caret-down"]}></div>
-                        </div>
-                        {departmentDropdownOpen && (
-                            <div className={styles["dropdown-menu-select"]}>
-                                <div className={styles["dropdown-item"]} onClick={() => handleDepartmentSelect('Design')}>Design</div>
-                                <div className={styles["dropdown-item"]} onClick={() => handleDepartmentSelect('Development')}>Development</div>
-                                <div className={styles["dropdown-item"]} onClick={() => handleDepartmentSelect('UI UX')}>UI/UX</div>
-                                <div className={styles["dropdown-item"]} onClick={() => handleDepartmentSelect('Human Resource')}>Human Resource</div>
-                                <div className={styles["dropdown-item"]} onClick={() => handleDepartmentSelect('Management')}>Management</div>
-                            </div>
-                        )}
-                    </div>
-                    {errors.department && <span className={styles["error-text"]}>{errors.department}</span>}
-
-                    <div className={styles["input"]}>
-                        <div className={styles["text-d0"]}>
-                            <span className={styles["text-employee-name"]}>Employee Name </span>
-                        </div>
-                        <div className={styles["text-d1"]}>
-                            <input type="text" placeholder='Name' value={formData.name}
+                        {/* Name */}
+                        <div>
+                            <label className="mb-1.5 block text-[13px] font-medium text-[#1c1c1c]/70">Employee Name</label>
+                            <input
+                                type="text"
+                                placeholder="Name"
+                                className={`active-input h-9 w-full px-3 text-[13px] text-[#1c1c1c] outline-none ${errors.name ? 'border-red-500' : ''}`}
+                                value={formData.name}
                                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                                className={`${styles["text-d2"]} ${errors.name ? styles["error"] : ""}`} />
+                            />
+                            {errors.name && <p className="mt-1 text-[11px] text-red-500">{errors.name}</p>}
                         </div>
-                    </div>
-                    {errors.name && <span className={styles["error-text"]}>{errors.name}</span>}
 
-
-                    <div className={styles["input"]}>
-                        <div className={styles["text-d4"]}>
-                            <span className={styles["text-email-d5"]}>Email</span><span className={styles["text-email-mark"]}>(this will be used as login email)</span>
-                        </div>
-                        <div className={styles["text-d6"]}>
+                        {/* Email */}
+                        <div>
+                            <label className="mb-1.5 block text-[13px] font-medium text-[#1c1c1c]/70">
+                                Email <span className="font-normal text-[#1c1c1c]/40">(used for login)</span>
+                            </label>
                             <input
                                 type="text"
                                 placeholder="Email"
-                                className={`${styles["text-d2"]} ${errors.email ? styles["error"] : ""}`}
+                                className={`active-input h-9 w-full px-3 text-[13px] text-[#1c1c1c] outline-none ${errors.email ? 'border-red-500' : ''}`}
                                 value={formData.email}
                                 onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                             />
-
+                            {errors.email && <p className="mt-1 text-[11px] text-red-500">{errors.email}</p>}
                         </div>
-                    </div>
 
-                    {errors.email && <span className={styles["error-text"]}>{errors.email}</span>}
+                        {/* Role & Position Row */}
+                        <div className="flex gap-4">
+                            {/* Role Dropdown */}
+                            <div className="flex-1 relative" ref={roleRef}>
+                                <label className="mb-1.5 block text-[13px] font-medium text-[#1c1c1c]/70">Role</label>
+                                <button 
+                                    onClick={() => setRoleDropdownOpen(!roleDropdownOpen)}
+                                    className={`flex h-9 w-full items-center justify-between rounded-[6px] border ${errors.role ? 'border-red-500' : 'border-[#1c1c1c]/10'} bg-transparent px-3 text-[13px] text-[#1c1c1c] outline-none transition-colors hover:bg-[#fbfbfb]`}
+                                >
+                                    <span>{selectedRole}</span>
+                                    <svg className="h-4 w-4 text-[#1c1c1c]/50" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M19 9l-7 7-7-7" /></svg>
+                                </button>
+                                {roleDropdownOpen && (
+                                    <div className="absolute left-0 top-full z-10 mt-1 w-full rounded-[6px] border border-[#1c1c1c]/10 bg-white py-1 shadow-lg">
+                                        <button className="w-full px-3 py-1.5 text-left text-[13px] hover:bg-[#f4f4f4]" onClick={() => handleRoleSelect('Employee')}>Employee</button>
+                                        <button className="w-full px-3 py-1.5 text-left text-[13px] hover:bg-[#f4f4f4]" onClick={() => handleRoleSelect('Admin')}>Admin</button>
+                                    </div>
+                                )}
+                                {errors.role && <p className="mt-1 text-[11px] text-red-500">{errors.role}</p>}
+                            </div>
 
-                    <div className={styles["input"]}>
-                        <div className={styles["text-d4"]}>
-                            <span className={styles["text-email-d5"]}>Job title/Position</span>
+                            {/* Position Dropdown */}
+                            <div className="flex-1 relative">
+                                <label className="mb-1.5 block text-[13px] font-medium text-[#1c1c1c]/70">Job title/Position</label>
+                                <select
+                                    className={`active-input h-9 w-full px-3 text-[13px] text-[#1c1c1c] bg-transparent rounded-[6px] border ${errors.position ? 'border-red-500' : 'border-[#1c1c1c]/10'} outline-none`}
+                                    value={formData.position_id}
+                                    onChange={(e) => {
+                                        const selectedId = e.target.value;
+                                        const selectedPos = positionsList.find(p => p.id.toString() === selectedId);
+                                        
+                                        if (selectedPos && selectedPos.department_id) {
+                                            const dept = departmentsList.find(d => d.id === selectedPos.department_id);
+                                            if (dept) {
+                                                setSelectedDepartment(dept.name);
+                                                setFormData({ 
+                                                    ...formData, 
+                                                    position_id: selectedId,
+                                                    position: selectedPos.name,
+                                                    department_id: dept.id,
+                                                    department: dept.name
+                                                });
+                                            }
+                                        } else {
+                                            setSelectedDepartment('Select Department');
+                                            setFormData({ 
+                                                ...formData, 
+                                                position_id: selectedId,
+                                                position: selectedPos ? selectedPos.name : "",
+                                                department_id: "",
+                                                department: ""
+                                            });
+                                        }
+                                    }}
+                                >
+                                    <option value="" disabled>Select Position</option>
+                                    {positionsList.map(p => (
+                                        <option key={p.id} value={p.id}>{p.name}</option>
+                                    ))}
+                                </select>
+                                {errors.position && <p className="mt-1 text-[11px] text-red-500">{errors.position}</p>}
+                            </div>
                         </div>
-                        <div className={styles["text-d6"]}>
+
+                        {/* Department (Auto-filled) */}
+                        <div>
+                            <label className="mb-1.5 block text-[13px] font-medium text-[#1c1c1c]/70">Department</label>
+                            <div 
+                                className={`flex h-9 w-full items-center rounded-[6px] border ${errors.department ? 'border-red-500' : 'border-[#1c1c1c]/10'} bg-[#fbfbfb] px-3 text-[13px] text-[#1c1c1c]/50`}
+                            >
+                                {selectedDepartment === 'Select Department' ? 'Auto-selected by Position' : selectedDepartment}
+                            </div>
+                            {errors.department && <p className="mt-1 text-[11px] text-red-500">{errors.department}</p>}
+                        </div>
+
+                        {/* Password */}
+                        <div>
+                            <label className="mb-1.5 block text-[13px] font-medium text-[#1c1c1c]/70">Login Password</label>
+                            {!isEditing ? (
+                                <button 
+                                    onClick={() => setIsEditing(true)}
+                                    className="flex h-9 w-full items-center justify-center gap-2 rounded-[6px] border border-dashed border-[#1c1c1c]/20 bg-transparent px-3 text-[13px] text-[#1c1c1c]/70 transition-colors hover:border-[#1c1c1c]/40 hover:bg-[#fbfbfb]"
+                                >
+                                    <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" /></svg>
+                                    Create Login Password
+                                </button>
+                            ) : (
+                                <div className="relative">
+                                    <input
+                                        type={showPassword ? "text" : "password"}
+                                        placeholder="Enter secure password"
+                                        className={`active-input h-9 w-full pl-3 pr-10 text-[13px] text-[#1c1c1c] outline-none ${errors.password ? 'border-red-500' : ''}`}
+                                        value={formData.password}
+                                        onChange={(e) => setFormData({ ...formData, password: e.target.value })}
+                                    />
+                                    <button 
+                                        onClick={toggleShowPassword} 
+                                        className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#1c1c1c]/40 hover:text-[#1c1c1c]/70"
+                                    >
+                                        <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            {showPassword ? (
+                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                                            ) : (
+                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.542-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.542 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
+                                            )}
+                                        </svg>
+                                    </button>
+                                </div>
+                            )}
+                            {errors.password && <p className="mt-1 text-[11px] text-red-500">{errors.password}</p>}
+                        </div>
+
+                        {/* Address */}
+                        <div>
+                            <label className="mb-1.5 block text-[13px] font-medium text-[#1c1c1c]/70">Address</label>
                             <input
                                 type="text"
-                                placeholder="e.g. UI/UX, Developer"
-                                value={formData.position}
-                                onChange={(e) => setFormData({ ...formData, position: e.target.value })}
-                                className={styles["text-d2"]}
+                                placeholder="Address"
+                                className={`active-input h-9 w-full px-3 text-[13px] text-[#1c1c1c] outline-none`}
+                                value={formData.address || ''}
+                                onChange={(e) => setFormData({ ...formData, address: e.target.value })}
                             />
                         </div>
-                    </div>
 
-                    {errors.position && <span className={styles["error-text"]}>{errors.position}</span>}
+                        {/* Phone & Date Row */}
+                        <div className="flex gap-4">
+                            {/* Phone */}
+                            <div className="flex-1">
+                                <label className="mb-1.5 block text-[13px] font-medium text-[#1c1c1c]/70">Phone no</label>
+                                <div className="active-input flex h-9 w-full items-center overflow-hidden">
+                                    <div className="flex h-full items-center border-r border-[#1c1c1c]/10 bg-[#fbfbfb] px-3 text-[13px] text-[#1c1c1c]/50">+977</div>
+                                    <input
+                                        type="number"
+                                        placeholder="Phone Number"
+                                        className="h-full flex-1 bg-transparent px-3 text-[13px] text-[#1c1c1c] outline-none"
+                                        value={formData.phone}
+                                        onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                                    />
+                                </div>
+                            </div>
 
-                    <div className={styles["input"]}>
-                        <div className={styles["text-d9"]}>
-                            <span className={styles["text-address"]}>Address</span>
+                            {/* Date */}
+                            <div className="flex-1">
+                                <label className="mb-1.5 block text-[13px] font-medium text-[#1c1c1c]/70">Registered Date</label>
+                                <input
+                                    type="date"
+                                    className="active-input h-9 w-full px-3 text-[13px] text-[#1c1c1c] outline-none"
+                                    value={formData.date}
+                                    onChange={(e) => setFormData({ ...formData, date: e.target.value })}
+                                />
+                            </div>
                         </div>
-                        <div className={styles["text-da"]}>
-                            <input type="text" placeholder='Address' value={formData.address}
-                                onChange={(e) => setFormData({ ...formData, address: e.target.value })} className={styles['text-d2']} />
-                        </div>
-                    </div>
 
-                    <div className={styles["input"]}>
-                        <div className={styles["text-eb"]}>
-                            <span className={styles["text-email-ec"]}>Phone no</span>
-                        </div>
-                        <div className={styles["text-ed"]}>
-                            <span className={styles['text-d2']}>+977</span>
-                            <input
-                                type="number"
-                                placeholder="Phone Number"
-                                value={formData.phone}
-                                onChange={(e) => setFormData({ ...formData, phone: e.target.value })} className={styles['text-d2']}
-                            />
-                        </div>
-                    </div>
-
-                    <div className={styles["input"]}>
-                        <div className={styles["text-e6"]}>
-                            <span className={styles["text-registered-date-e7"]}>Registered Date</span>
-                        </div>
-                        <div className={styles["text-e8"]}>
-
-                            <input
-                                type="date"
-                                value={formData.date}
-                                onChange={(e) => setFormData({ ...formData, date: e.target.value })}
-                                className={styles['text-d2']}
-                            />
-
-                        </div>
                     </div>
                 </div>
-            </div>
 
-            <div className={styles["frame-ef"]}>
-                <div className={styles["frame-f0"]}>
-                    <button className={styles["button-f1"]} onClick={handleSubmit} >
-                        <div className={styles["text-f2"]}>
-                            <span className={styles["text-create"]}>Create</span>
-                        </div>
+                {/* Footer / Actions */}
+                <div className="flex shrink-0 items-center justify-end gap-3 border-t border-[#1c1c1c]/10 bg-[#fbfbfb] px-6 py-4">
+                    <button 
+                        onClick={onClose}
+                        className="flex h-9 items-center justify-center rounded-[6px] bg-transparent px-4 text-[13px] font-medium text-[#1c1c1c]/70 transition-colors hover:bg-[#1c1c1c]/5 hover:text-[#1c1c1c]"
+                    >
+                        Cancel
                     </button>
-
-                    <div className={styles["button-f3"]} onClick={onClose}>
-                        <div className={styles["text-f4"]}>
-                            <span className={styles["text-cancel"]} >Cancel</span>
-                        </div>
-                    </div>
+                    <button 
+                        onClick={handleSubmit}
+                        className="flex h-9 items-center justify-center rounded-[6px] bg-[#1c1c1c] px-6 text-[13px] font-medium text-white transition-colors hover:bg-black/80"
+                    >
+                        Create User
+                    </button>
                 </div>
-            </div>
+            </motion.div>
         </div>
     );
 }

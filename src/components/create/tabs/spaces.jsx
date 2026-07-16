@@ -57,11 +57,11 @@ export default function TaskTab() {
           </div>
         </div>
 
-        {/* Task Name */}
+        {/* Space Name */}
         <div className={styles['button-1e']}>
           <input
             type="text"
-            className={styles['text-1f']}
+            className={`${styles['text-1f']} outline-none focus:outline-none focus:ring-0 w-full bg-transparent`}
             placeholder="Space Name"
             value={spaceName}
             onChange={(e) => setSpaceName(e.target.value)}
@@ -86,16 +86,15 @@ export default function TaskTab() {
       </div>
 
       {/* Bottom Section */}
-      <div className={styles['frame-31']}>
-        <div className={styles['line-32']}></div>
-        <div className={styles['frame-33']}>
-          <div className={styles['frame-34']}>
-            <div className={styles['button-38']} onClick={handleCreateSpace}>
-              <div className={styles['text-39']}>
-                <span className={styles['text-3a']}>Create Space</span>
-              </div>
-            </div>
-          </div>
+      <div className="mt-auto flex w-full flex-col pt-6">
+        <div className="mb-4 h-[1px] w-full bg-[#1c1c1c]/10" />
+        <div className="flex w-full items-center justify-end">
+          <button 
+            onClick={handleCreateSpace} 
+            className="flex h-8 items-center justify-center rounded-[6px] bg-[#1c1c1c] px-5 text-[13px] font-medium text-white transition-colors hover:bg-black/80 shadow-[0_2px_4px_rgba(0,0,0,0.1)]"
+          >
+            Create Space
+          </button>
         </div>
       </div>
     </>

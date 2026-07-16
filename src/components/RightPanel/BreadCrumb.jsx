@@ -2,7 +2,7 @@
 
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import styles from './defaultpanel.module.css';
+import clsx from 'classnames';
 
 export default function BreadCrumb({ toggleNavbar }) {
   const pathname = usePathname();
@@ -55,64 +55,53 @@ export default function BreadCrumb({ toggleNavbar }) {
     return '/' + rawSegments.slice(0, index + 2).join('/');
   });
 
-  
   const capitalize = str =>
     str.replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
 
   return (
-    <div className={styles['icon-breadcrumb']}>
-      <div className={styles['group-12']}>
-        <div className={styles['button-13']} onClick={toggleNavbar} style={{ cursor: 'pointer' }}>
-          <div className={styles['icon-14']}><div className={styles['sidebar-15']}></div></div>
-        </div>
-        <div className={styles['button-16']}>
-          <div className={styles['icon-17']}><div className={styles.star}></div></div>
-        </div>
+    <div className="flex items-center gap-1.5 overflow-hidden">
+      {/* Home Icon */}
+      <div 
+        className="flex cursor-pointer items-center justify-center rounded-[6px] p-1 text-[#1c1c1c]/50 transition-colors hover:bg-[#f4f4f4] hover:text-[#1c1c1c]"
+        onClick={() => router.push('/dashboard/overview')}
+      >
+        <svg className="h-[14px] w-[14px]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+        </svg>
       </div>
 
-      <div className={styles.breadcrumb}>
-        {segments.map((segment, index) => {
-          const rawIndex = index + 1; // Adjusted for skipped first segment
-          const isLast = index === segments.length - 1;
+      {segments.map((segment, index) => {
+        const rawIndex = index + 1; // Adjusted for skipped first segment
+        const isLast = index === segments.length - 1;
 
-          // Skip if dynamic values haven't loaded yet
-          if (rawIndex === projectIdIndex && !projectName && loadingProject) return null;
-          if (rawIndex === taskIdIndex && !taskTitle && loadingTask) return null;
+        // Skip if dynamic values haven't loaded yet
+        if (rawIndex === projectIdIndex && !projectName && loadingProject) return null;
+        if (rawIndex === taskIdIndex && !taskTitle && loadingTask) return null;
 
-          let label = capitalize(decodeURIComponent(segment));
+        let label = capitalize(decodeURIComponent(segment));
 
-          if (rawIndex === projectIdIndex && projectName) label = projectName;
-          if (rawIndex === taskIdIndex && taskTitle) label = taskTitle;
+        if (rawIndex === projectIdIndex && projectName) label = projectName;
+        if (rawIndex === taskIdIndex && taskTitle) label = taskTitle;
 
-          return (
-            <div key={index} style={{ display: 'flex', alignItems: 'center' }}>
-              {index !== 0 && (
-                <div className={styles['text-1a']}>
-                  <span className={styles['text-slash']}>/</span>
-                </div>
+        return (
+          <div key={index} className="flex items-center gap-1.5 min-w-0 shrink">
+            <span className="text-[14px] font-[400] text-[#1c1c1c]/30 shrink-0">/</span>
+            
+            <div
+              className={clsx(
+                "cursor-pointer rounded-[6px] px-1.5 py-1 text-[14px] transition-colors hover:bg-[#f4f4f4] truncate",
+                isLast ? "font-[500] text-[#1c1c1c]" : "font-[400] text-[#1c1c1c]/60 hover:text-[#1c1c1c]"
               )}
-              <div
-                className={styles['button-1b']}
-                onClick={() => {
-                  if (!isLast) router.push(pathLinks[index]);
-                }}
-                style={{ cursor: isLast ? 'default' : 'pointer' }}
-              >
-                <div className={styles['text-1c']}>
-                  <span
-                    className={styles['text-overview']}
-                    style={{
-                      color: isLast ? '#000' : 'rgba(0, 0, 0, 0.5)',
-                    }}
-                  >
-                    {label}
-                  </span>
-                </div>
-              </div>
+              onClick={() => {
+                if (!isLast) router.push(pathLinks[index]);
+              }}
+              title={label}
+            >
+              {label}
             </div>
-          );
-        })}
-      </div>
+          </div>
+        );
+      })}
     </div>
   );
 }

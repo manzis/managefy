@@ -1,55 +1,114 @@
+@import url('https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap');
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap');
 
+@import "tailwindcss";
+@import "../../design/vercel/tokens.css";
 
-html, body {
-  -webkit-font-smoothing: antialiased;
-  margin: 0;
-  padding: 0;
+@theme {
+  --color-ds-black: var(--ds-black);
+  --color-ds-white: var(--ds-white);
+  --color-ds-gray-50: var(--ds-gray-50);
+  --color-ds-gray-100: var(--ds-gray-100);
+  --color-ds-gray-400: var(--ds-gray-400);
+  --color-ds-gray-500: var(--ds-gray-500);
+  --color-ds-gray-600: var(--ds-gray-600);
+  --color-ds-link-blue: var(--ds-link-blue);
+  --color-ds-focus-blue: var(--ds-focus-blue);
+  --color-ds-ship-red: var(--ds-ship-red);
+  --color-ds-preview-pink: var(--ds-preview-pink);
+  --color-ds-develop-blue: var(--ds-develop-blue);
+  --color-ds-console-blue: var(--ds-console-blue);
+  --color-ds-console-purple: var(--ds-console-purple);
+  --color-ds-console-pink: var(--ds-console-pink);
+  --color-ds-badge-bg: var(--ds-badge-bg);
+  --color-ds-badge-text: var(--ds-badge-text);
+  
+  --shadow-ds-ring: var(--ds-shadow-ring);
+  --shadow-ds-ring-light: var(--ds-shadow-ring-light);
+  --shadow-ds-subtle: var(--ds-shadow-subtle);
+  --shadow-ds-card: var(--ds-shadow-card);
+  --shadow-ds-card-full: var(--ds-shadow-card-full);
+
+  --radius-ds-button: var(--ds-radius-button);
+  --radius-ds-card: var(--ds-radius-card);
+  --radius-ds-image: var(--ds-radius-image);
+  --radius-ds-pill: var(--ds-radius-pill);
+
+  --font-sans: var(--ds-font-sans);
+  --font-mono: var(--ds-font-mono);
 }
 
-* {
-  font-family: 'Inter', sans-serif !important;
-  box-sizing: border-box;
+@layer base {
+  html, body {
+    @apply bg-ds-white text-ds-black font-sans antialiased;
+    margin: 0;
+    padding: 0;
+  }
+  
+  * {
+    box-sizing: border-box;
+  }
 }
 
+@layer utilities {
+  @keyframes slideUp {
+    from {
+      transform: translateY(12px);
+      opacity: 0;
+    }
+    to {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  }
 
-body {
-  margin: 0;
-  padding: 0;
-  background: transparent !important; /* or #fff if you want white */
+  .animate-slide-up {
+    animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
 }
 
+@layer components {
+  .btn {
+    @apply inline-flex items-center justify-center font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-ds-focus-blue focus:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none;
+    border-radius: var(--ds-radius-button);
+  }
+  
+  .btn-primary {
+    @apply bg-ds-black text-ds-white hover:bg-ds-gray-600 dark:bg-ds-white dark:text-ds-black dark:hover:bg-ds-gray-100;
+  }
+  
+  .btn-secondary {
+    @apply bg-ds-gray-100 text-ds-black hover:bg-ds-gray-400 dark:bg-ds-gray-100 dark:text-ds-white dark:hover:bg-ds-gray-400;
+  }
+  
+  .btn-ghost {
+    @apply bg-transparent text-ds-gray-500 hover:bg-ds-gray-50 hover:text-ds-black dark:hover:bg-ds-gray-100 dark:hover:text-ds-white;
+  }
 
-:root {
+  .btn-danger {
+    @apply bg-ds-ship-red text-ds-white hover:opacity-90;
+  }
 
+  .btn-sm {
+    @apply h-8 px-3 text-sm;
+  }
 
-  --text-color-primary: #1c1c1c;
-  --text-color-secondary: rgba(0, 0, 0, 0.4);
-  --spacing-xs: 4px;
-  --spacing-sm: 8px;
-  --spacing-md: 10px;
-  --border-radius: 8px;
+  .btn-md {
+    @apply h-10 px-4 py-2;
+  }
 
-}
+  .btn-lg {
+    @apply h-12 px-6 py-3 text-base;
+  }
 
-
-button{
-  cursor: pointer;
-}
-
-/* Apply default font styles to body */
-body {
-  font-family: var(--default-font-family);  /* Ensure that all text uses Inter font */
-  margin: 0;
-  padding: 0;
-  color: var(--color-dark);
-}
-
-/* Reset styles for input, select, textarea, button */
-input,
-select,
-textarea,
-button {
-  outline: 0;
-  font-family: inherit;  /* Ensure form elements inherit the font family */
+  /* Global Active Input UI */
+  .active-input {
+    @apply rounded-[6px] border border-[#1c1c1c]/10 bg-transparent transition-all;
+  }
+  
+  .active-input:focus-within {
+    border: 1.8px solid rgba(38, 38, 38, 0.7);
+    box-shadow: 0 0 0 3px rgba(38, 38, 38, 0.05);
+    background-color: transparent;
+  }
 }

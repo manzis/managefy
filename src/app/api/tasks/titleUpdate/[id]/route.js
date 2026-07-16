@@ -4,7 +4,7 @@ import { authOptions } from '../../../auth/[...nextauth]/route'; // adjust this 
 
 export async function PUT(req, context) {
   const { params } = context;
-  const taskId = params.id;
+  const { id: taskId } = await params;
 
   try {
     const session = await getServerSession(authOptions);
@@ -13,7 +13,7 @@ export async function PUT(req, context) {
     }
 
     const userId = session.user.id;
-    const userName = session.user.name;
+    const userName = session.user.role === 'admin' && session.user.company_name ? session.user.company_name : session.user.name;
 
     const { title } = await req.json();
 
@@ -41,6 +41,15 @@ export async function PUT(req, context) {
        VALUES (?, ?, ?, 'title', NOW())`,
       [taskId, userId, message]
     );
+
+    const { createNotification } = await import('../../../../../util/notificationHelper');
+    await createNotification({
+      type: 'task_update',
+      content: `updated the task title to "${title}"`,
+      actor_id: parseInt(userId, 10),
+      task_id: parseInt(taskId, 10),
+      company_id: session.user.company_id ? parseInt(session.user.company_id, 10) : null
+    });
 
     return new Response(JSON.stringify({ id: taskId, title }), {
       status: 200,

@@ -4,7 +4,11 @@ import { useEffect } from "react";
 export default function useClickOutside(ref, handler) {
   useEffect(() => {
     const listener = (event) => {
-      if (!ref.current || ref.current.contains(event.target)) return;
+      if (
+        !ref.current || 
+        ref.current.contains(event.target) || 
+        event.target.closest('.ignore-click-outside')
+      ) return;
       handler(event);
     };
     document.addEventListener("mousedown", listener);

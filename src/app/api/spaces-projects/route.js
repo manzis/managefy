@@ -1,10 +1,21 @@
 // File: app/api/spaces-projects/route.js
 
 import { connectToDatabase } from '../../../../util/db'; // Adjust the path as necessary
+import { getServerSession } from 'next-auth';
+import { authOptions } from '../auth/[...nextauth]/route';
 
 export async function GET() {
     try {
+        const session = await getServerSession(authOptions);
+        if (!session || !session.user || !session.user.id) {
+          return new Response(JSON.stringify({ error: 'Unauthorized' }), { status: 401 });
+        }
+
+        const companyId = session.user.company_id || null;
         const pool = await connectToDatabase();
+
+        let companyFilter = companyId === null ? 'IS NULL' : '= ?';
+        let queryParams = companyId === null ? [] : [companyId];
 
         // Perform a LEFT JOIN to get spaces and their associated projects
         const [rows] = await pool.query(`
@@ -25,11 +36,10 @@ FROM spaces s
 LEFT JOIN projects p ON p.space_id = s.id
 LEFT JOIN tasks t ON t.project_id = p.id
 LEFT JOIN task_assignees ta ON ta.task_id = t.id
+WHERE s.company_id ${companyFilter}
 GROUP BY s.id, s.label, p.id, p.name
 ORDER BY s.id DESC, p.id DESC;
-
-
-    `);
+    `, queryParams);
 
         // Transform the flat result set into a nested structure
         const spacesMap = new Map();

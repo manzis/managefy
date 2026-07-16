@@ -6,9 +6,6 @@ import StarterKit from '@tiptap/starter-kit';
 import Underline from '@tiptap/extension-underline';
 import TextAlign from '@tiptap/extension-text-align';
 import Link from '@tiptap/extension-link';
-import BulletList from '@tiptap/extension-bullet-list';
-import OrderedList from '@tiptap/extension-ordered-list';
-import ListItem from '@tiptap/extension-list-item';
 import './editor.css';
 export default function RichTextEditor({ onChange }) {
     const [isFocused, setIsFocused] = useState(false);
@@ -18,11 +15,9 @@ export default function RichTextEditor({ onChange }) {
         StarterKit,
         Underline,
         Link,
-        BulletList,
-        OrderedList,
-        ListItem,
         TextAlign.configure({ types: ['heading', 'paragraph'] }),
       ],
+      immediatelyRender: false,
       content: '',
       onFocus: () => setIsFocused(true),
       onBlur: () => setIsFocused(false),

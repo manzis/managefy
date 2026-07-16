@@ -1,6 +1,7 @@
 
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { useSession } from 'next-auth/react';
 import styles from '../../taskDetail.module.css';
 import useTaskStore from '../../../../../../../../../store/useTaskStore';
 
@@ -11,7 +12,11 @@ export default function Priority() {
     const [showDropdown, setShowDropdown] = useState(false);
     const dropdownRef = useRef(null);
 
+    const { data: session } = useSession();
+    const isAdmin = session?.user?.role === 'admin';
+
     const toggleDropdown = () => {
+        if (!isAdmin) return;
         setShowDropdown((prev) => !prev);
     };
 
@@ -63,7 +68,7 @@ export default function Priority() {
 
 
     return (
-        <div className={styles['dropdown-wrapper-priority']} ref={dropdownRef}>
+        <div className={styles['dropdown-wrapper-priority']} ref={dropdownRef} style={{ position: 'relative', zIndex: showDropdown ? 9999 : 1 }}>
             <div className={styles['button-f9']} onClick={toggleDropdown}>
                 <div className={styles['text-da']}>
                     <img
@@ -72,11 +77,11 @@ export default function Priority() {
                                 ? `/icons/priority-${task.priority.toLowerCase()}.svg`
                                 : '/icons/priority-default.svg'
                         }
-                        className={styles['crosshair-e4']}
+                        className={`${styles['crosshair-e4']} ${!isAdmin ? 'opacity-60 cursor-not-allowed' : ''}`}
                         alt={`${task?.priority || 'default'} priority`}
                     />
 
-                    <span className={styles['in-progress-f8']}>{task.priority}</span>
+                    <span className={`${styles['in-progress-f8']} ${!isAdmin ? 'opacity-60 cursor-not-allowed' : ''}`}>{task.priority}</span>
                 </div>
             </div>
 

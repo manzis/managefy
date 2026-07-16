@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { Search, X, SlidersHorizontal } from 'lucide-react';
 import styles from './search.module.css';
 import SearchResults from './search-results';
 
@@ -9,6 +10,7 @@ export default function SearchPanel({ onClose }) {
     const [searchQuery, setSearchQuery] = useState('');
     const [searchResults, setSearchResults] = useState({});
     const [recentSearches, setRecentSearches] = useState([]);
+    const [isFocused, setIsFocused] = useState(false);
 
     const [filters, setFilters] = useState({
         projects: false,
@@ -105,47 +107,50 @@ export default function SearchPanel({ onClose }) {
 
     return (
         <div className={styles['main-container']} ref={panelRef}>
-            <div className={styles['frame-1']}>
-                <div className={styles['frame-2']}>
-                    <div className={styles['frame-3']}>
-                        <div className={styles['magnifying-glass']}></div>
-                        <input
-                            type='text'
-                            value={searchQuery}
-                            onChange={handleInputChange}
-                            className={styles['search-input']}
-                            placeholder='Search...'
-                            autoFocus
-                        />
-                    </div>
+            <div className={`flex items-center justify-between w-full p-3 border-b border-gray-100 transition-colors duration-200 ${isFocused ? 'bg-gray-50/50' : 'bg-white'}`}>
+                <div className="flex items-center flex-1 gap-3 px-2">
+                    <Search className={`w-4 h-4 transition-colors ${isFocused ? 'text-blue-500' : 'text-gray-400'}`} />
+                    <input
+                        type='text'
+                        value={searchQuery}
+                        onChange={handleInputChange}
+                        onFocus={() => setIsFocused(true)}
+                        onBlur={() => setIsFocused(false)}
+                        className="w-full bg-transparent text-[14px] text-gray-900 outline-none placeholder:text-gray-400"
+                        placeholder='Search for projects, tasks, or spaces...'
+                        autoFocus
+                    />
                 </div>
-                <div className={styles['close-button']} onClick={storeQueryAndClose}>
-                    <div className={styles['close-button-4']}></div>
-                </div>
+                <button 
+                    onClick={storeQueryAndClose}
+                    className="flex items-center justify-center w-8 h-8 rounded-lg hover:bg-gray-100 text-gray-400 hover:text-gray-600 transition-colors focus:outline-none focus:ring-2 focus:ring-gray-200"
+                >
+                    <X className="w-4 h-4" />
+                </button>
             </div>
 
             {/* Filter buttons */}
-            <div className={styles['frame-5']}>
-                <div className={styles['sliders']}></div>
-                <div className={styles['frame-6']}>
-                    <div
-                        className={`${styles['text']} ${filters.projects ? styles['active'] : ''}`}
+            <div className="flex items-center gap-4 px-5 py-3 border-b border-gray-50 bg-gray-50/30">
+                <SlidersHorizontal className="w-4 h-4 text-gray-400" />
+                <div className="flex items-center gap-2">
+                    <button
+                        className={`px-3 py-1.5 text-xs font-medium rounded-full transition-all ${filters.projects ? 'bg-purple-100 text-purple-700 border-purple-200' : 'bg-white text-gray-500 border-gray-200 hover:bg-gray-50'} border`}
                         onClick={() => toggleFilter('projects')}
                     >
-                        <span className={styles['projects']}>Projects</span>
-                    </div>
-                    <div
-                        className={`${styles['text-7']} ${filters.tasks ? styles['active'] : ''}`}
+                        Projects
+                    </button>
+                    <button
+                        className={`px-3 py-1.5 text-xs font-medium rounded-full transition-all ${filters.tasks ? 'bg-green-100 text-green-700 border-green-200' : 'bg-white text-gray-500 border-gray-200 hover:bg-gray-50'} border`}
                         onClick={() => toggleFilter('tasks')}
                     >
-                        <span className={styles['tasks']}>Tasks</span>
-                    </div>
-                    <div
-                        className={`${styles['text-8']} ${filters.spaces ? styles['active'] : ''}`}
+                        Tasks
+                    </button>
+                    <button
+                        className={`px-3 py-1.5 text-xs font-medium rounded-full transition-all ${filters.spaces ? 'bg-red-100 text-red-700 border-red-200' : 'bg-white text-gray-500 border-gray-200 hover:bg-gray-50'} border`}
                         onClick={() => toggleFilter('spaces')}
                     >
-                        <span className={styles['spaces']}>Spaces</span>
-                    </div>
+                        Spaces
+                    </button>
                 </div>
             </div>
 

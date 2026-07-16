@@ -2,112 +2,113 @@
 
 import { useState, useEffect } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
+import { useSession } from 'next-auth/react';
 import clsx from 'clsx';
-import styles from './Navbar.module.css';
-import { useToast } from '../../components/toast/ToastContext'; // ✅ Import useToast
+import { useToast } from '../../components/toast/ToastContext';
+import useDialogStore from '../../store/useDialogStore';
+import VerifyOwnershipModal from '../Modals/VerifyOwnershipModal';
 
 export default function Spaces() {
   const [openSpaces, setOpenSpaces] = useState([]);
-  const [spacesList, setSpacesList] = useState([]); // Default to an empty array
-  const [projectsCache, setProjectsCache] = useState({}); // Cache for projects by space id
+  const [spacesList, setSpacesList] = useState([]);
+  const [projectsCache, setProjectsCache] = useState({});
   const [isCreating, setIsCreating] = useState(false);
   const [newSpaceName, setNewSpaceName] = useState('');
-  const { showToast } = useToast(); // ✅ Use the showToast function
+  const [unreadData, setUnreadData] = useState({ total: 0, byProject: {}, byTask: {} });
+  const [verifyModal, setVerifyModal] = useState({ isOpen: false, id: null, itemName: '' });
+  const { showToast } = useToast();
+  const { openDialog } = useDialogStore();
+  
+  const { data: session } = useSession();
+  const isAdmin = session?.user?.role === 'admin';
 
   const pathname = usePathname();
   const router = useRouter();
 
-  // Fetch spaces from the API on mount
   useEffect(() => {
     const fetchSpaces = async () => {
       try {
         const res = await fetch('/api/spaces');
-        if (!res.ok) {
-          throw new Error('Failed to fetch spaces');
-        }
+        if (!res.ok) throw new Error('Failed to fetch spaces');
         const data = await res.json();
-        setSpacesList(Array.isArray(data) ? data : []); // Ensure it's an array
+        setSpacesList(Array.isArray(data) ? data : []);
       } catch (error) {
         console.error('Error fetching spaces:', error);
-        setSpacesList([]); // Fallback to empty array on error
+        setSpacesList([]);
+      }
+    };
+
+    const fetchUnread = async () => {
+      try {
+        const res = await fetch('/api/notifications/unread');
+        if (res.ok) {
+          const data = await res.json();
+          setUnreadData(data);
+        }
+      } catch (error) {
+        console.error('Error fetching unread:', error);
       }
     };
 
     fetchSpaces();
+    fetchUnread();
   }, []);
 
-  // Sanitize space name to use as part of the URL
-  const sanitize = (str) =>
-    encodeURIComponent(str.trim().toLowerCase().replace(/\s+/g, '-'));
+  const sanitize = (str) => encodeURIComponent(str.trim().toLowerCase().replace(/\s+/g, '-'));
 
-  // Toggle the visibility of the space's projects
   const toggleSpace = async (id, isProjectClick = false) => {
-    // Only toggle the space visibility if it's not a project click
     if (!isProjectClick) {
-      setOpenSpaces((prev) =>
-        prev.includes(id) ? prev.filter((sid) => sid !== id) : [...prev, id]
-      );
+      setOpenSpaces((prev) => prev.includes(id) ? prev.filter((sid) => sid !== id) : [...prev, id]);
     }
-
-    // If projects are not fetched yet, fetch them
     if (!projectsCache[id]) {
       await fetchProjectsForSpace(id);
     }
   };
 
-  // Fetch projects for a specific space
   const fetchProjectsForSpace = async (spaceId) => {
     try {
-      const res = await fetch(`/api/projects?spaceId=${spaceId}`); // Pass spaceId as query parameter
-      if (!res.ok) {
-        throw new Error('Failed to fetch projects');
-      }
+      const res = await fetch(`/api/projects?spaceId=${spaceId}`);
+      if (!res.ok) throw new Error('Failed to fetch projects');
       const data = await res.json();
-      setProjectsCache((prevCache) => ({
-        ...prevCache,
-        [spaceId]: data, // Store projects for this space in the cache
-      }));
+      setProjectsCache((prevCache) => ({ ...prevCache, [spaceId]: data }));
     } catch (error) {
       console.error('Error fetching projects:', error);
     }
   };
 
-  const handleDelete = async (e, spaceId) => {
-    e.stopPropagation(); // prevent toggleSpace from firing
-  
-    const confirmDelete = window.confirm('Are you sure you want to delete this space?');
-    if (!confirmDelete) return; // stop if user cancels
-  
+  const handleDeleteClick = (e, spaceId, spaceName) => {
+    e.stopPropagation();
+    setVerifyModal({ isOpen: true, id: spaceId, itemName: spaceName });
+  };
+
+  const handleVerifiedDelete = async (password) => {
+    const { id } = verifyModal;
     try {
-      const response = await fetch(`/api/spaces/deleteSpace/${spaceId}`, {
+      const response = await fetch(`/api/spaces/deleteSpace/${id}`, { 
         method: 'DELETE',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password })
       });
-  
-      if (!response.ok) throw new Error('Failed to delete space');
-  
-      // Remove from UI
-      setSpacesList(prev => prev.filter(space => space.id !== spaceId));
-  
-      // ✅ Success log
-      showToast('Success', 'Space deleted successfully', 'success'); // ✅ Success Toast
-      console.log(`Space with ID ${spaceId} deleted successfully.`);
-  
+      if (!response.ok) {
+         const data = await response.json().catch(() => ({}));
+         throw new Error(data.error || 'Failed to delete space');
+      }
+
+      setSpacesList((prev) => prev.filter((space) => space.id !== id));
+      setVerifyModal({ isOpen: false, id: null, itemName: '' });
+      showToast('Success', 'Space deleted successfully', 'success');
     } catch (error) {
       console.error('Error deleting space:', error);
+      showToast('Error', error.message || 'Error deleting space', 'error');
     }
   };
-  
-  
 
-  // Handle the creation of a new space
   const handleCreateSpace = async () => {
-    if (!newSpaceName.trim()) return; // Don't allow empty space name
+    if (!newSpaceName.trim()) return;
 
     const res = await fetch('/api/spaces', {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ label: newSpaceName.trim() }),
     });
 
@@ -116,166 +117,195 @@ export default function Spaces() {
       setSpacesList((prev) => [...prev, { ...newSpace, projects: [] }]);
       setNewSpaceName('');
       setIsCreating(false);
-
-      showToast('Created', 'Space created successfully', 'success'); // ✅ Success Toast
-
+      showToast('Created', 'Space created successfully', 'success');
     } else {
       console.error('Error creating space:', await res.text());
-      showToast('Uh Oh, Something went wrong', 'Error creating spaces, Try again', 'error'); // ✅ Success Toast
-
+      showToast('Error', 'Error creating space, try again', 'error');
     }
   };
 
   return (
-    <div className={styles['spaces-container']}>
-      <div className={styles['frame-2e']}>
-        <div className={styles['text-2f']}>
-          <span className={styles.spaces}>Spaces</span>
-          <div className={styles['button-30']} onClick={() => setIsCreating(true)}>
-            <div className={styles.icon}>
-              <div className={styles.add}></div>
-            </div>
-          </div>
-        </div>
+    <div className="flex flex-col gap-1 pb-2">
+      <div className="flex items-center justify-between px-2 pb-1 group">
+        <span className="text-[12px] font-medium text-[#1c1c1c]/50 uppercase">
+          Spaces
+        </span>
+        {isAdmin && (
+          <button
+            onClick={() => setIsCreating(true)}
+            className="rounded p-0.5 text-[#1c1c1c]/50 opacity-0 transition-opacity hover:bg-[#f4f4f4] hover:text-[#1c1c1c] focus:opacity-100 group-hover:opacity-100"
+          >
+            <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+            </svg>
+          </button>
+        )}
       </div>
 
-
-      <div className={styles['spaces-all']}>
-
-
-
-        {/* Render spaces dynamically */}
+      <div className="flex flex-col gap-1">
         {spacesList && spacesList.length > 0 ? (
           spacesList.map((space) => {
             const isOpen = openSpaces.includes(space.id);
             const spacePath = sanitize(space.label);
-            const projects = projectsCache[space.id] || []; // Get projects from cache
+            const projects = projectsCache[space.id] || [];
 
             return (
-              <div key={space.id} className={styles['workspace-nav']}>
-                <div className={styles['workspace-menu']}>
-                  <div
-                    className={styles['workspace-header']}
-                    onClick={() => toggleSpace(space.id)}
-                  >
-                    <div
-                      className={clsx(styles['expand-icon'], {
-                        [styles.rotated]: isOpen,
-                      })}
-                    ></div>
-                    <div className={styles['workspace-title']}>
-                      <div className={styles[space.iconClass || 'workspace-icon']}></div>
-                      <div className={styles['labels']}>{space.label}</div>
+              <div key={space.id} className="flex flex-col">
+                <div
+                  className="group flex w-full cursor-pointer items-center justify-between rounded-lg px-2 py-[5px] transition-colors hover:bg-[#f4f4f4]"
+                  onClick={() => toggleSpace(space.id)}
+                >
+                  <div className="flex items-center gap-2 overflow-hidden">
+                    <svg
+                      className={clsx("h-3 w-3 shrink-0 text-[#1c1c1c]/50 transition-transform", { "rotate-90": isOpen })}
+                      fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                    >
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                    </svg>
+                    <svg className="h-4 w-4 shrink-0 text-[#1c1c1c]/80" viewBox="0 0 24 24" fill="currentColor">
+                      <path d="M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z" />
+                    </svg>
+                    <span className="truncate text-[14px] font-[500] font-inter text-[#1c1c1c]">
+                      {space.label}
+                    </span>
+                  </div>
+
+                  <div className="flex items-center gap-1 opacity-0 transition-opacity focus-within:opacity-100 group-hover:opacity-100">
+                    {isAdmin && (
                       <button
-                        className={styles['delete-button']}
-                        onClick={(e) => handleDelete(e, space.id)}
+                        onClick={(e) => handleDeleteClick(e, space.id, space.label)}
+                        className="rounded p-[3px] text-[#1c1c1c]/40 transition-colors hover:bg-black/5 hover:text-red-500"
+                        title="Delete space"
                       >
-                        <img src="/icons/delete-gray.svg" className={styles[space.iconClass || 'delete-icon']} />
+                        <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                        </svg>
                       </button>
-                    </div>
+                    )}
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        openDialog('createProject', { spaceId: space.id });
+                      }}
+                      className="rounded p-[3px] text-[#1c1c1c]/40 transition-colors hover:bg-black/5 hover:text-[#1c1c1c]"
+                      title="Create project"
+                    >
+                      <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 4v16m8-8H4" />
+                      </svg>
+                    </button>
                   </div>
                 </div>
 
-                {/* Render projects list */}
-                <section
-                  className={clsx(styles['projects-section'], { [styles.open]: isOpen })}
-                >
-                  <div className={styles['section-title']}>Projects</div>
-                  <div className={styles['project-list']}>
+                {isOpen && (
+                  <div className="mt-1 flex flex-col gap-1 border-l border-[#1c1c1c]/10 ml-[15px] pl-3">
+                    <div className="px-2 pb-1 pt-1">
+                      <span className="text-[11px] font-medium text-[#1c1c1c]/50 uppercase">Projects</span>
+                    </div>
                     {projects.length > 0 ? (
                       projects.map((project) => {
                         const fullPath = `/dashboard/spaces/${spacePath}/${project.id}`;
-
                         const isActive = pathname === fullPath;
+                        const unreadCount = unreadData.byProject[project.id] || 0;
 
                         return (
                           <div
-                          key={project.id}
-                          // Use project.id as key
-                            className={clsx(styles['project-item'], {
-                              [styles.btnactive]: isActive,
-                            })}
-                            onClick={() => router.push(fullPath)}
+                            key={project.id}
+                            className={clsx(
+                              "relative flex w-full cursor-pointer items-center justify-between gap-2 rounded-lg px-2 py-[5px] transition-all duration-300 hover:translate-x-1 overflow-hidden",
+                              isActive
+                                ? "bg-[#f4f4f4] text-[#1c1c1c] font-medium"
+                                : "text-[#1c1c1c]/80 hover:bg-[#f4f4f4] hover:text-[#1c1c1c]"
+                            )}
+                            onClick={() => {
+                              if (unreadCount > 0) {
+                                fetch(`/api/notifications/markProjectRead?projectId=${project.id}`, { method: 'PATCH' });
+                                setUnreadData(prev => ({
+                                  ...prev,
+                                  byProject: { ...prev.byProject, [project.id]: 0 }
+                                }));
+                              }
+                              router.push(fullPath);
+                            }}
                           >
                             <div
-                              className={clsx(styles.rectangle, {
-                                [styles.rectangleActive]: isActive,
-                              })}
+                              className={clsx(
+                                "absolute left-0 top-1/2 h-4 w-1 -translate-y-1/2 rounded-r bg-[#1c1c1c] transition-transform duration-300",
+                                isActive ? "scale-x-100 opacity-100" : "scale-x-0 opacity-0 origin-left"
+                              )}
                             ></div>
-                            <div className={styles[project.iconClass]}>
-                              <svg
-                                width="18"
-                                height="14"
-                                viewBox="0 0 18 14"
-                                fill="none"
-                                xmlns="http://www.w3.org/2000/svg"
-                              >
-                                <path
-                                  d="M15.875 2.625H9.20859L7.04141 1C6.82472 0.838324 6.56176 0.750671 6.29141 0.75H2.125C1.79348 0.75 1.47554 0.881696 1.24112 1.11612C1.0067 1.35054 0.875 1.66848 0.875 2V12.625C0.875 12.9565 1.0067 13.2745 1.24112 13.5089C1.47554 13.7433 1.79348 13.875 2.125 13.875H15.875C16.2065 13.875 16.5245 13.7433 16.7589 13.5089C16.9933 13.2745 17.125 12.9565 17.125 12.625V3.875C17.125 3.54348 16.9933 3.22554 16.7589 2.99112C16.5245 2.7567 16.2065 2.625 15.875 2.625ZM2.125 2H6.29141L7.95859 3.25L6.29141 4.5H2.125V2ZM15.875 12.625H2.125V5.75H6.29141C6.56176 5.74933 6.82472 5.66168 7.04141 5.5L9.20859 3.875H15.875V12.625Z"
-                                  fill="#1C1C1C"
-                                />
-                              </svg>
-                            </div>
-
-                            <span className={styles['project-name']}>
-                              <span className={styles['marquee-wrapper']}>
-                                <span className={styles['marquee-text']}>
-                                  {project.name}&nbsp;&nbsp;
-                                </span>
-                                <span className={styles['marquee-text']}>
-                                  {project.name}&nbsp;&nbsp;
-                                </span>
+                            <div className="pl-1 flex items-center gap-2">
+                              <span className="text-[#1c1c1c] opacity-80">
+                                <svg className="h-3.5 w-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z" />
+                                </svg>
                               </span>
-                            </span>
+                              <span className="truncate text-[13px] font-[500] font-inter">{project.name}</span>
+                            </div>
+                            {unreadCount > 0 && (
+                              <div className="flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-blue-500 px-1.5 text-[10px] font-bold text-white shrink-0">
+                                {unreadCount}
+                              </div>
+                            )}
                           </div>
                         );
                       })
                     ) : (
-                      <div className={styles['no-projects']}>No projects available</div>
+                      <div className="px-2 py-1 text-[12px] text-[#1c1c1c]/50">No projects available</div>
+                    )}
+
+                    {isAdmin && (
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          openDialog('project');
+                        }}
+                        className="flex w-full items-center gap-2 rounded-lg px-2 py-[5px] text-[#1c1c1c]/50 transition-colors hover:bg-[#f4f4f4] hover:text-[#1c1c1c]"
+                      >
+                        <svg className="h-3.5 w-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+                        </svg>
+                        <span className="truncate text-[13px] font-medium font-inter">Create Project</span>
+                      </button>
                     )}
                   </div>
-                </section>
+                )}
               </div>
             );
           })
         ) : (
-          <div className={styles['no-spaces']}>No spaces available</div>
+          <div className="px-2 py-1 text-[13px] text-[#1c1c1c]/80">No spaces available</div>
         )}
 
-        {/* Create space input */}
         {isCreating && (
-          <div className={styles['workspace-nav']}>
-            <div className={styles['workspace-menu']}>
-              <div className={styles['workspace-header']}>
-                <div className={styles['expand-icon']}></div>
-                <div className={styles['workspace-title']}>
-                  <div className={styles['workspace-icon']}></div>
-                  <input
-                    type="text"
-                    autoFocus
-                    className={styles['labels']}
-                    placeholder="New space name"
-                    value={newSpaceName}
-                    onChange={(e) => setNewSpaceName(e.target.value)}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter') {
-                        handleCreateSpace();
-                      } else if (e.key === 'Escape') {
-                        setNewSpaceName('');
-                        setIsCreating(false);
-                      }
-                    }}
-                    onBlur={() => {
-                      setNewSpaceName('');
-                      setIsCreating(false);
-                    }}
-                  />
-                </div>
-              </div>
-            </div>
+          <div className="flex w-full items-center gap-2 rounded-md px-2 py-1.5">
+            <svg className="h-4 w-4 shrink-0 text-[#1c1c1c]/50" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z" />
+            </svg>
+            <input
+              type="text"
+              autoFocus
+              className="w-full bg-transparent text-[14px] text-[#1c1c1c] outline-none placeholder:text-[#1c1c1c]/50"
+              placeholder="New space name"
+              value={newSpaceName}
+              onChange={(e) => setNewSpaceName(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') handleCreateSpace();
+                else if (e.key === 'Escape') { setNewSpaceName(''); setIsCreating(false); }
+              }}
+              onBlur={() => { setNewSpaceName(''); setIsCreating(false); }}
+            />
           </div>
         )}
       </div>
+
+      <VerifyOwnershipModal 
+        isOpen={verifyModal.isOpen}
+        onClose={() => setVerifyModal({ isOpen: false, id: null, itemName: '' })}
+        onConfirm={handleVerifiedDelete}
+        itemName={verifyModal.itemName}
+        itemType="space"
+      />
     </div>
   );
 }

@@ -1,14 +1,21 @@
 import { connectToDatabase } from '../../../../../util/db';
 
+import { getServerSession } from "next-auth";
+import { authOptions } from "../../auth/[...nextauth]/route";
+
 export async function GET(req, { params }) {
     const { id } = await params;
 
-
   try {
+    const session = await getServerSession(authOptions);
+    if (!session || !session.user || !session.user.id) {
+      return new Response(JSON.stringify({ error: 'Unauthorized' }), { status: 401 });
+    }
+
     const pool = connectToDatabase();
 
     // 1. Fetch core task details
-    const [taskRows] =await pool.query(
+    const [taskRows] = await pool.query(
       `SELECT 
          id,
          name AS title,
@@ -71,6 +78,16 @@ export async function GET(req, { params }) {
        WHERE task_id = ?`,
       [id]
     );
+
+    if (session.user.role !== 'admin') {
+      const isAssigned = assigneeRows.some(row => row.user_id == session.user.id);
+      if (!isAssigned) {
+        return new Response(JSON.stringify({ error: 'Unauthorized. You are not assigned to this task.' }), {
+          status: 403,
+          headers: { 'Content-Type': 'application/json' }
+        });
+      }
+    }
 
     // Final combined response
     const taskWithRelations = {

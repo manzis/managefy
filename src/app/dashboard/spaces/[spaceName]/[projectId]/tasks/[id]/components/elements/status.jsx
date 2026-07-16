@@ -64,7 +64,7 @@ export default function Status() {
     };
     
     return (
-        <div className={styles['dropdown-wrapper']} ref={dropdownRef}>
+        <div className={styles['dropdown-wrapper']} ref={dropdownRef} style={{ position: 'relative', zIndex: showDropdown ? 9999 : 1 }}>
             {/* Trigger */}
             <div className={styles['button-d2']} onClick={toggleDropdown}>
                 <div

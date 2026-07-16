@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { useSearch } from '../../../../../context/teamSearchContext'; // <-- Adjust path if needed
 import { useSelection } from '../../../../../context/selectionContext';
 import styles from "../team.module.css";
-import UserActionMenu from './UserActionMenu'; // adjust path if needed
+import UserActionMenu from './userActionMenu'; // adjust path if needed
 import { useToast } from '../../../../../components/toast/ToastContext'; // Adjust path based on your setup
 
 

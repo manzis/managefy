@@ -5,10 +5,18 @@ import path from 'path';
 import { v4 as uuidv4 } from 'uuid';
 import { connectToDatabase } from '../../../../../../util/db';
 
+import { getServerSession } from 'next-auth';
+import { authOptions } from '../../../auth/[...nextauth]/route';
+
 export const PUT = async (req, { params }) => {
   try {
+    const session = await getServerSession(authOptions);
+    if (!session || !session.user || session.user.role !== 'admin') {
+      return Response.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+
     const pool = await connectToDatabase();
-    const userId = params.id; // From [id] in the route folder structure
+    const { id: userId } = await params; // From [id] in the route folder structure
 
     const formData = await req.formData();
 

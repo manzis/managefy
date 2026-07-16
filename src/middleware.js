@@ -18,24 +18,30 @@ export async function middleware(req) {
     return NextResponse.next();
   }
 
+  // Handle root route (/)
+  if (pathname === "/") {
+    if (!token) {
+      return NextResponse.redirect(new URL("/login", req.url));
+    }
+    // Both admin and employee go to dashboard
+    return NextResponse.redirect(new URL("/dashboard", req.url));
+  }
+
   // Not logged in
   if (!token) {
     return NextResponse.redirect(new URL("/login", req.url));
   }
 
-  // Employee route
-  if (pathname.startsWith("/employee/dashboard") && token.role !== "employee") {
-    return NextResponse.redirect(new URL("/unauthorized", req.url));
-  }
-
-  // Admin route
-  if (pathname.startsWith("/dashboard") && token.role !== "admin") {
-    return NextResponse.redirect(new URL("/unauthorized", req.url));
+  // Protect /dashboard
+  if (pathname.startsWith("/dashboard")) {
+    if (token.role !== "admin" && token.role !== "employee") {
+      return NextResponse.redirect(new URL("/unauthorized", req.url));
+    }
   }
 
   return NextResponse.next();
 }
 
 export const config = {
-  matcher: ["/dashboard", "/dashboard/:path*", "/employee/dashboard", "/employee/dashboard/:path*"],
+  matcher: ["/", "/dashboard", "/dashboard/:path*"],
 };

@@ -3,7 +3,7 @@ import { getServerSession } from 'next-auth'; // adjust this based on your auth 
 import { authOptions } from '../../../auth/[...nextauth]/route'; // adjust path if needed
 
 export async function PUT(req, { params }) {
-    const taskId = params.id;
+    const { id: taskId } = await params;
 
     try {
         const { status, previousStatus } = await req.json();
@@ -37,7 +37,7 @@ export async function PUT(req, { params }) {
         }
 
         const userId = session.user.id;
-        const userName = session.user.name;
+        const userName = session.user.role === 'admin' && session.user.company_name ? session.user.company_name : session.user.name;
 
         // 📝 Insert into task_activity
         const activityMessage = `${userName} updated the task status from "${previousStatus}" to "${status}"`;
@@ -47,6 +47,15 @@ export async function PUT(req, { params }) {
             'INSERT INTO task_activity (task_id, user_id, type, activity_message, created_at) VALUES (?, ?, ?, ?, NOW())',
             [taskId, userId,activityType, activityMessage]  
         );
+
+        const { createNotification } = await import('../../../../../util/notificationHelper');
+        await createNotification({
+            type: 'task_update',
+            content: `updated the task status to ${status}`,
+            actor_id: parseInt(userId, 10),
+            task_id: parseInt(taskId, 10),
+            company_id: session.user.company_id ? parseInt(session.user.company_id, 10) : null
+        });
 
         return new Response(JSON.stringify({ id: taskId, status }), {
             status: 200,

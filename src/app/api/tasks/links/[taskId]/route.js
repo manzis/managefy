@@ -2,7 +2,7 @@ import { connectToDatabase } from '../../../../../../util/db';
 import { NextResponse } from 'next/server';
 
 export async function GET(req, { params }) {
-  const { taskId } = params;
+  const { taskId } = await params;
 
   if (!taskId || typeof taskId !== 'string') {
     return NextResponse.json(

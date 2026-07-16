@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useState } from 'react';
 import { motion } from 'framer-motion'; // ✅ Import motion for animations
-import Toast from './Toast'; // ✅ Adjust path if needed
+import Toast from './toast'; // ✅ Adjust path if needed
 
 const ToastContext = createContext();
 

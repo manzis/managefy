@@ -41,9 +41,29 @@ export const POST = async (req) => {
         const insertedId = result.insertId;
 
         const [uploaderInfo] = await pool.query(
-          `SELECT name AS uploader_name, avatar FROM users WHERE id = ?`,
+          `SELECT name AS uploader_name, avatar, role, company_id FROM users WHERE id = ?`,
           [uploaderId]
         );
+        const user = uploaderInfo[0];
+        const uploaderDisplayName = (user?.role === 'admin' && session.user.company_name) 
+          ? session.user.company_name 
+          : user?.uploader_name;
+
+        const activityMessage = `${uploaderDisplayName} uploaded a file: ${file.name}`;
+        
+        await pool.query(
+          `INSERT INTO task_activity (task_id, user_id, type, activity_message, created_at) VALUES (?, ?, ?, ?, NOW())`,
+          [taskId, uploaderId, 'file_upload', activityMessage]
+        );
+
+        const { createNotification } = await import('../../../../../util/notificationHelper');
+        await createNotification({
+            type: 'task_update',
+            content: `uploaded a file: ${file.name}`,
+            actor_id: parseInt(uploaderId, 10),
+            task_id: parseInt(taskId, 10),
+            company_id: user?.company_id ? parseInt(user.company_id, 10) : null
+        });
 
         savedFiles.push({
           id: insertedId,

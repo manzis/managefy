@@ -4,11 +4,13 @@
   align-items: flex-start;
   flex-wrap: nowrap;
   position: absolute;
-  top: 50px;
-  left: 150px;
+  top: 64px;
+  left: 50%;
+  transform: translateX(-50%);
   width: 785px;
+  max-width: 90vw;
   max-height: 700px;
-  margin: 0 auto;
+  margin: 0;
   background: #ffffff;
   border: 1px solid rgba(0, 0, 0, 0.1);
   overflow: hidden;
@@ -51,7 +53,7 @@
   flex-shrink: 0;
   gap: 10px;
   position: relative;
-  width: 93px;
+  width: 100%;
   z-index: 2;
 }
 

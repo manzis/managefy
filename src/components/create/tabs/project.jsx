@@ -2,16 +2,22 @@
 
 import { useState, useRef } from 'react';
 import Image from 'next/image';
+import { useSession } from 'next-auth/react';
 import styles from '../create.module.css';
 import RichTextEditor from '../../RichTextEditor/RichTextEditor';
 import SpaceSelector from './components/spaceSelector';
+import ClientSelector from './components/clientSelector';
 import { useToast } from '../../toast/ToastContext'; // optional toast
 
 export default function ProjectTab() {
+  const { data: session } = useSession();
+  const isAdmin = session?.user?.role === 'admin';
+
   const [projectName, setProjectName] = useState('');
   const [description, setDescription] = useState('');
   const [showDescription, setShowDescription] = useState(false);
   const [selectedSpace, setSelectedSpace] = useState(null);
+  const [selectedClient, setSelectedClient] = useState(null);
   const [uploadedImage, setUploadedImage] = useState(null);
   const fileInputRef = useRef(null);
   const { showToast } = useToast(); 
@@ -43,6 +49,9 @@ export default function ProjectTab() {
     const formData = new FormData();
     formData.append('name', projectName);
     formData.append('space_id', selectedSpace.id); // assuming space has `id`
+    if (selectedClient) {
+      formData.append('client_id', selectedClient.id);
+    }
     formData.append('description', description);
 
     // Append image if available
@@ -66,6 +75,10 @@ export default function ProjectTab() {
         setDescription('');
         setUploadedImage(null);
         setSelectedSpace(null);
+        setSelectedClient(null);
+        
+        // Refresh the page so the Navbar and KPIs fetch the latest projects
+        window.location.reload();
       } else {
         showToast?.('UhOh, Something went wrong', 'unable to create project', '');
         alert(result.error || 'Something went wrong');
@@ -79,17 +92,32 @@ export default function ProjectTab() {
   return (
     <>
       <div className={styles['frame-16']}>
-        <div className={styles['frame-17']}>
-          <SpaceSelector
-            selectedSpace={selectedSpace}
-            onSelect={(space) => setSelectedSpace(space)}
-          />
+        <div className="flex flex-col gap-4">
+          <div className={styles['frame-17']}>
+            <SpaceSelector
+              selectedSpace={selectedSpace}
+              onSelect={(space) => setSelectedSpace(space)}
+              onAddSpaceClick={() => alert("Please use the 'Space' tab above to create a new space.")}
+            />
+          </div>
+
+          {isAdmin && (
+            <div className={styles['frame-17']}>
+              <ClientSelector
+                selectedClient={selectedClient}
+                onSelect={(client) => setSelectedClient(client)}
+                onAddClientClick={() => {
+                  window.location.href = '/dashboard/clients'; // Fallback redirect if requested
+                }}
+              />
+            </div>
+          )}
         </div>
 
         <div className={styles['button-1e']}>
           <input
             type="text"
-            className={styles['text-1f']}
+            className={`${styles['text-1f']} outline-none focus:outline-none focus:ring-0 w-full bg-transparent`}
             placeholder="Project Name"
             value={projectName}
             onChange={(e) => setProjectName(e.target.value)}
@@ -149,16 +177,15 @@ export default function ProjectTab() {
         )}
       </div>
 
-      <div className={styles['frame-31']}>
-        <div className={styles['line-32']}></div>
-        <div className={styles['frame-33']}>
-          <div className={styles['frame-34']}>
-            <div className={styles['button-38']} onClick={handleCreateProject}>
-              <div className={styles['text-39']}>
-                <span className={styles['text-3a']}>Create Project</span>
-              </div>
-            </div>
-          </div>
+      <div className="mt-auto flex w-full flex-col pt-6">
+        <div className="mb-4 h-[1px] w-full bg-[#1c1c1c]/10" />
+        <div className="flex w-full items-center justify-end">
+          <button 
+            onClick={handleCreateProject} 
+            className="flex h-8 items-center justify-center rounded-[6px] bg-[#1c1c1c] px-5 text-[13px] font-medium text-white transition-colors hover:bg-black/80 shadow-[0_2px_4px_rgba(0,0,0,0.1)]"
+          >
+            Create Project
+          </button>
         </div>
       </div>
     </>

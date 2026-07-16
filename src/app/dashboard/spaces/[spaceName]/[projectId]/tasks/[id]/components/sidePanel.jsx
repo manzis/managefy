@@ -4,6 +4,8 @@ import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import SidePanelNav from './sidePanelNav';
 import styles from '../taskDetail.module.css';
+import useTaskStore from '../../../../../../../../store/useTaskStore';
+import { mutate } from 'swr';
 
 // Tab components
 import Activity from './activity';
@@ -12,6 +14,15 @@ import Links from './links';
 
 export default function SidePanelLayout() {
   const [activeTab, setActiveTab] = useState('activity');
+  const [mentionCount, setMentionCount] = useState(0);
+  const { task } = useTaskStore();
+  const taskId = task?.id;
+
+  const handleRefresh = () => {
+    if (activeTab === 'activity' && taskId) {
+      mutate(`/api/tasks/activityAndComments/${taskId}`);
+    }
+  };
 
   const tabHeaders = {
     activity: 'Activity',
@@ -33,7 +44,7 @@ const handleAddClick = () => {
   const renderTabContent = (tab) => {
     switch (tab) {
       case 'activity':
-        return <Activity />;
+        return <Activity onMentionCountChange={setMentionCount} />;
       case 'drive':
         return <Drive addDriveMode={addDriveMode} setAddDriveMode={setAddDriveMode} />;
       case 'links':
@@ -50,23 +61,45 @@ const handleAddClick = () => {
       <div className={styles['frame-120']}>
         <div className={styles['frame-121']}>
           <div className={styles['frame-122']}>
-            <div className={styles['frame-123']}>
-              <div className={styles['frame-124']}>
+            <div className={`${styles['frame-123']} flex justify-between items-center w-full`}>
+              <div className={styles['frame-124']} style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <span className={styles['activity']}>{tabHeaders[activeTab]}</span>
+                {activeTab === 'activity' && mentionCount > 0 && (
+                  <button 
+                    onClick={() => document.dispatchEvent(new CustomEvent('scroll-to-mentions'))} 
+                    className="flex items-center gap-1 text-[11px] font-bold bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full hover:bg-blue-200 transition-colors"
+                    title="Scroll to mentions"
+                  >
+                    <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 20l4-16m2 16l4-16M6 9h14M4 15h14" /></svg>
+                    {mentionCount} {mentionCount === 1 ? 'Mentioned' : 'Mentioned'}
+                  </button>
+                )}
               </div>
 
-              {/* Show button only for drive or links */}
-              {(activeTab === 'drive' || activeTab === 'links') && (
-                <div className={styles['button-35']} onClick={handleAddClick}>
-                  <div className={styles['icon-36']}>
-                    <img
-                      src="/icons/add-gray.svg"
-                      className={styles['add-new']}
-                      alt="Add"
-                    />
+              {/* Right Side Buttons */}
+              <div className="flex items-center gap-2">
+                {activeTab === 'activity' && (
+                  <button 
+                    onClick={handleRefresh} 
+                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-gray-200 hover:bg-gray-50 transition-colors text-gray-600 text-xs font-medium shadow-sm"
+                  >
+                    <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg>
+                    Refresh
+                  </button>
+                )}
+
+                {(activeTab === 'drive' || activeTab === 'links') && (
+                  <div className={styles['button-35']} onClick={handleAddClick}>
+                    <div className={styles['icon-36']}>
+                      <img
+                        src="/icons/add-gray.svg"
+                        className={styles['add-new']}
+                        alt="Add"
+                      />
+                    </div>
                   </div>
-                </div>
-              )}
+                )}
+              </div>
             </div>
 
             <AnimatePresence mode="wait">
@@ -76,7 +109,7 @@ const handleAddClick = () => {
                 animate={{ opacity: 1, x: 0 }}
                 exit={{ opacity: 0, x: -20 }}
                 transition={{ duration: 0.3 }}
-                className={styles['outer-div']}
+                className={`${styles['outer-div'] || ''} flex-1 flex flex-col min-h-0 w-full overflow-hidden`}
               >
                 {renderTabContent(activeTab)}
               </motion.div>

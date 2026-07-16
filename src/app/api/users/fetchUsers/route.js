@@ -15,7 +15,10 @@ export async function GET(req) {
     const pool = await connectToDatabase();
     
     const [rows] = await pool.query(
-      `SELECT id, email, avatar, name FROM users WHERE id = ?`,
+      `SELECT u.id, u.email, u.avatar, u.name, u.role, c.name as company_name 
+       FROM users u 
+       LEFT JOIN companies c ON u.company_id = c.id 
+       WHERE u.id = ?`,
       [session.user.id]
     );
 

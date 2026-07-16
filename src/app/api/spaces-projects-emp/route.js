@@ -11,8 +11,12 @@ export async function GET(request) {
       return new Response('Unauthorized', { status: 401 });
     }
     const userId = session.user.id;
+    const companyId = session.user.company_id || null;
 
     const pool = await connectToDatabase();
+
+    let companyFilter = companyId === null ? 'IS NULL' : '= ?';
+    let queryParams = companyId === null ? [userId] : [companyId, userId];
 
     const [rows] = await pool.query(`
       SELECT
@@ -32,10 +36,10 @@ export async function GET(request) {
       LEFT JOIN projects p ON p.space_id = s.id
       LEFT JOIN tasks t ON t.project_id = p.id
       LEFT JOIN task_assignees ta ON ta.task_id = t.id
-      WHERE ta.user_id = ?                            /* restrict to logged-in user */
+      WHERE s.company_id ${companyFilter} AND ta.user_id = ? 
       GROUP BY s.id, s.label, p.id, p.name
       ORDER BY s.id DESC, p.id DESC;
-    `, [userId]);
+    `, queryParams);
 
     const spacesMap = new Map();
 

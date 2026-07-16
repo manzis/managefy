@@ -2,7 +2,7 @@ import { connectToDatabase } from '../../../../../../util/db';
 import { NextResponse } from 'next/server';
 
 export async function DELETE(req, { params }) {
-  const { linkId } = params;
+  const { linkId } = await params;
 
   if (!linkId || isNaN(linkId)) {
     return NextResponse.json(

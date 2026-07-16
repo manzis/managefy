@@ -3,7 +3,7 @@ import { getServerSession } from 'next-auth';
 import { authOptions } from '../../../auth/[...nextauth]/route'; // Adjust this path as needed
 
 export async function GET(req, { params }) {
-  const { id } = params; // task ID
+  const { id } = await params; // task ID
 
   try {
     const pool = await connectToDatabase();
@@ -26,7 +26,7 @@ export async function GET(req, { params }) {
 }
 
 export async function POST(req, { params }) {
-  const { id: taskId } = params;
+  const { id: taskId } = await params;
 
   try {
     const session = await getServerSession(authOptions);
@@ -54,6 +54,7 @@ export async function POST(req, { params }) {
     let success = false;
     let activityMessage = '';
     const activityType = 'assignee_update';
+    const actorDisplayName = session.user.role === 'admin' && session.user.company_name ? session.user.company_name : actor.name;
 
     if (action === 'add') {
       const [result] = await pool.query(
@@ -63,31 +64,19 @@ export async function POST(req, { params }) {
 
       if (result.affectedRows > 0) {
         success = true;
-        activityMessage = `${actor.name} added assignee '${assignee.name}'`;
+        activityMessage = `${actorDisplayName} added assignee '${assignee.name}'`;
 
-        // Insert into notifications
-        const content = JSON.stringify({
-          user: actor.name,
-          message: "assigned you a task",
-          task: task.name,
+        // Use new notification helper
+        const { createNotification } = await import('../../../../../util/notificationHelper');
+        await createNotification({
+          type: 'task_update',
+          title: 'New Task Assignment',
+          content: `assigned ${assignee.name} to the task: ${task.name}`,
+          actor_id: parseInt(performedBy, 10),
+          task_id: parseInt(taskId, 10),
+          company_id: session.user.company_id ? parseInt(session.user.company_id, 10) : null
         });
-
-        const [notifResult] = await pool.query(
-          `INSERT INTO notifications (task_id, type, content)
-           VALUES (?, 'task', ?)`,
-          [taskId, content]
-        );
-
-        const notificationId = notifResult.insertId;
-
-        // Insert for the newly assigned user only
-        await pool.query(
-          `INSERT INTO notification_recipients (notification_id, user_id)
-           VALUES (?, ?)`,
-          [notificationId, userId]
-        );
       }
-
     } else if (action === 'remove') {
       const [result] = await pool.query(
         `DELETE FROM task_assignees WHERE task_id = ? AND user_id = ?`,
@@ -96,7 +85,7 @@ export async function POST(req, { params }) {
 
       if (result.affectedRows > 0) {
         success = true;
-        activityMessage = `${actor.name} removed assignee '${assignee.name}'`;
+        activityMessage = `${actorDisplayName} removed assignee '${assignee.name}'`;
         // No need to notify the removed assignee
       }
     }

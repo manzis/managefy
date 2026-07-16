@@ -13,6 +13,7 @@ export const POST = async (req) => {
       return new Response(JSON.stringify({ error: 'Unauthorized' }), { status: 401 });
     }
     const uploaderId = session.user.id;
+    const companyId = session.user.company_id || null;
 
     const pool = await connectToDatabase();
     const formData = await req.formData();
@@ -52,8 +53,8 @@ export const POST = async (req) => {
     const formattedEndDate = format(endDate, 'yyyy-MM-dd HH:mm:ss');
 
     const [taskResult] = await pool.query(
-      'INSERT INTO tasks (name, description, status, priority, start_date, end_date, project_id, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, NOW())',
-      [name, description, status, priority, formattedStartDate, formattedEndDate, project_id]
+      'INSERT INTO tasks (name, description, status, priority, start_date, end_date, project_id, company_id, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, NOW())',
+      [name, description, status, priority, formattedStartDate, formattedEndDate, project_id, companyId]
     );
     const taskId = taskResult.insertId;
 
@@ -91,6 +92,26 @@ export const POST = async (req) => {
         [taskId, link, 'drive']
       );
     }
+
+    // 📝 Log activity for task creation
+    const displayName = session.user.role === 'admin' && session.user.company_name ? session.user.company_name : (session.user.name || 'A user');
+    const activityMessage = `${displayName} created the task`;
+    await pool.query(
+      'INSERT INTO task_activity (task_id, user_id, type, activity_message, created_at) VALUES (?, ?, ?, ?, NOW())',
+      [taskId, session.user.id, 'creation', activityMessage]
+    );
+
+    // 🔔 Dispatch notification
+    const { createNotification } = await import('../../../../util/notificationHelper');
+    await createNotification({
+      type: 'task_update',
+      title: 'New Task Assignment',
+      content: `assigned you to a new task: ${name}`,
+      actor_id: parseInt(session.user.id, 10),
+      task_id: taskId,
+      company_id: companyId,
+      recipient_ids: assignees.map(id => parseInt(id, 10)).filter(id => id !== parseInt(session.user.id, 10))
+    });
 
     return Response.json({
       message: 'Task created successfully',

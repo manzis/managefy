@@ -1,78 +1,69 @@
 'use client';
-import styles from '../team.module.css';
-import { useSearch } from '../../../../../context/teamSearchContext'; // adjust the path if needed
+import { useSearch } from '../../../../../context/teamSearchContext';
+import { ActionMenu, ActionMenuGroup, ActionMenuItem, ActionMenuDivider } from '../../../../../components/ui/ActionMenu';
 
-export default function TopNav({ onAddUserClick }) {
-
-  const { searchQuery, setSearchQuery } = useSearch(); // ✅ Use correct variable names
+export default function TopNav({ onAddUserClick, viewToggle }) {
+  const { searchQuery, setSearchQuery } = useSearch();
 
   return (
-    <div className={styles.content}>
-      <div className={styles.frame}>
-        <div className={styles['frame-1']}>
-          <div className={styles['frame-2']}>
-            <div className={styles.group}>
-              <div className={styles['frame-3']}>
-                <div className={styles.button}>
-                  <div className={styles['icon-set']}>
-                    <div className={styles.add}></div>
-                  </div>
-                </div>
-                <div className={styles['button-4']}>
-                  <div className={styles['icon-set-5']}>
-                    <div className={styles['funnel-simple']}></div>
-                  </div>
-                </div>
-                <div className={styles['button-6']}>
-                  <div className={styles['icon-set-7']}>
-                    <div className={styles['arrows-down-up']}></div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
+    <div className="flex w-full shrink-0 items-center justify-between bg-white px-6 py-4">
+      
+      {/* Left Side: Toggles & Search */}
+      <div className="flex items-center gap-4">
+        {viewToggle}
 
-          <div className={styles['frame-8']}>
-            <div className={styles.search}>
-              <div className={styles['icon-text']}>
-                <div className={styles['icon-set-9']}>
-                  <div className={styles['search-a']}></div>
-                </div>
-                <div className={styles.text}>
-                  <input
-                    type="text"
-                    placeholder="Search"
-                    className={styles['text-b']}
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                  />
-                </div>
-              </div>
-              <div className={styles['text-c']}>
-                <span className={styles['text-d']}>⌘/</span>
-              </div>
-            </div>
-          </div>
+        {/* Search Bar */}
+        <div className="active-input flex h-8 items-center gap-2 px-2.5 hover:bg-[#f4f4f4]/50">
+          <svg className="h-3.5 w-3.5 text-[#1c1c1c]/50" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+          </svg>
+          <input 
+            type="text" 
+            placeholder="Search team..." 
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="w-[180px] bg-transparent text-[13px] text-[#1c1c1c] outline-none placeholder:text-[#1c1c1c]/40"
+          />
         </div>
       </div>
 
-      <div className={styles['frame-e']}>
-      <div className={styles['button-f']} onClick={onAddUserClick}>
+      {/* Right Side: Add User & Actions */}
+      <div className="flex items-center gap-3">
+        
+        {/* Add User Button */}
+        <button 
+          onClick={onAddUserClick}
+          className="flex h-8 items-center justify-center gap-1.5 rounded-[6px] bg-[#1c1c1c] px-3.5 text-white transition-colors hover:bg-black/80"
+        >
+          <svg className="h-[14px] w-[14px]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+          </svg>
+          <span className="text-[13px] font-medium">Add User</span>
+        </button>
 
-          <div className={styles.plus}></div>
-          <div className={styles['text-10']}>
-            <span className={styles['text-11']}>Add User</span>
-          </div>
-        </div>
-        <div className={styles['button-12']}>
-          <div className={styles.wrench}></div>
-          <div className={styles['text-13']}>
-            <span className={styles['text-14']}>Roles</span>
-          </div>
-        </div>
-        <div className={styles['button-15']}>
-          <div className={styles['dots-three']}></div>
-        </div>
+        {/* Action Menu (Filter & Roles) */}
+        <ActionMenu
+          align="right"
+          trigger={
+            <button className="flex h-8 items-center gap-1.5 rounded-[6px] bg-transparent px-3 text-[#1c1c1c]/70 transition-colors hover:bg-[#f4f4f4] hover:text-[#1c1c1c]">
+              <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+              </svg>
+              <span className="text-[13px] font-medium">Filter</span>
+            </button>
+          }
+        >
+          <ActionMenuGroup title="Team Actions">
+            <ActionMenuItem label="Manage Roles" />
+            <ActionMenuItem label="Export Users" />
+          </ActionMenuGroup>
+          <ActionMenuDivider />
+          <ActionMenuGroup title="Filter By">
+            <ActionMenuItem label="Active Members" />
+            <ActionMenuItem label="Pending Invites" />
+          </ActionMenuGroup>
+        </ActionMenu>
+        
       </div>
     </div>
   );

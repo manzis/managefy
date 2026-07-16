@@ -1,7 +1,7 @@
 import { connectToDatabase } from '../../../../../../util/db';
 
 export async function DELETE(req, { params }) {
-  const fileId = params.Id;
+  const { Id: fileId } = await params;
 
   if (!fileId) {
     return new Response('File ID is required.', { status: 400 });

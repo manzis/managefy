@@ -1,10 +1,18 @@
 import { connectToDatabase } from '../../../../../../util/db'; // Adjust path as needed
 
+import { getServerSession } from 'next-auth';
+import { authOptions } from '../../../auth/[...nextauth]/route';
+
 // DELETE user by ID
 export async function DELETE(req, { params }) {
-  const { id } = params;
+  const { id } = await params;
 
   try {
+    const session = await getServerSession(authOptions);
+    if (!session || session.user.role !== 'admin') {
+      return new Response(JSON.stringify({ message: 'Unauthorized' }), { status: 401 });
+    }
+
     const pool = await connectToDatabase();
     const [result] = await pool.query('DELETE FROM users WHERE id = ?', [id]);
 

@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState, useRef } from 'react';
+import { useSession } from 'next-auth/react';
 import styles from '../../taskDetail.module.css';
 import useTaskStore from '../../../../../../../../../store/useTaskStore';
 import { formatTimeAgo } from '../../../../../../../../../../util/FormatTime';
@@ -13,12 +14,22 @@ export default function TaskAssignee() {
   const [showDropdown, setShowDropdown] = useState(false);
   const dropdownRef = useRef(null);
 
+  const { data: session } = useSession();
+  const isAdmin = session?.user?.role === 'admin';
+
   // Fetch selected assignees for task
   useEffect(() => {
     if (task?.id) {
       fetch(`/api/tasks/assigneesUpdate/${task.id}`)
         .then((res) => res.json())
-        .then((data) => setSelectedAssignees(data))
+        .then((data) => {
+          if (Array.isArray(data)) {
+            setSelectedAssignees(data);
+          } else {
+            console.error('API returned non-array:', data);
+            setSelectedAssignees([]);
+          }
+        })
         .catch((err) => console.error('Failed to fetch task assignees:', err));
     }
   }, [task]);
@@ -90,11 +101,14 @@ export default function TaskAssignee() {
   const extraCount = selectedAssignees.length - visibleAssignees.length;
 
   return (
-    <div ref={dropdownRef} className={styles['dropdown-wrapper-assignee']} style={{ position: 'relative' }}>
+    <div ref={dropdownRef} className={styles['dropdown-wrapper-assignee']} style={{ position: 'relative', zIndex: showDropdown ? 9999 : 1 }}>
 
-      <div className={styles['button-f3']}>
+      <div className={`${styles['button-f3']} ${!isAdmin ? 'opacity-90' : ''}`}>
         {/* Avatar group preview */}
-        <div className={styles['avatar-group']} onClick={() => setShowDropdown(!showDropdown)}>
+        <div 
+          className={`${styles['avatar-group']} ${!isAdmin ? 'cursor-not-allowed' : ''}`} 
+          onClick={() => isAdmin && setShowDropdown(!showDropdown)}
+        >
           {selectedAssignees.length === 0 ? (
             <div className={styles['in-progress-f8']}>Not assigned yet</div>
           ) : (

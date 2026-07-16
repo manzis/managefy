@@ -2,6 +2,7 @@
 
 import { useEffect } from 'react';
 import { usePathname } from 'next/navigation';
+import '../styles/globals.css';
 import useLoadingStore from '../store/loadingStore';
 import Loader from '../components/loader/loader';
 import { ToastProvider } from '../components/toast/ToastContext'; // ✅ Make sure this path is correct
@@ -11,6 +12,8 @@ export default function RootLayout({ children }) {
   const pathname = usePathname();
 
   useEffect(() => {
+    if (pathname === '/login') return; // Skip simulated loader on login page
+
     setLoading(true);
     const timer = setTimeout(() => setLoading(false), 700); // Simulating the loading duration
     return () => clearTimeout(timer); // Clean up the timer when the component unmounts or pathname changes

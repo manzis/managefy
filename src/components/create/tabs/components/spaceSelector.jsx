@@ -2,7 +2,7 @@
 import { useState, useEffect, useRef } from 'react';
 import styles from '../../create.module.css';
 
-export default function SpaceSelector({ selectedSpace, onSelect }) {
+export default function SpaceSelector({ selectedSpace, onSelect, onAddSpaceClick }) {
   const [showDropdown, setShowDropdown] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [spaces, setSpaces] = useState([]);
@@ -87,6 +87,22 @@ export default function SpaceSelector({ selectedSpace, onSelect }) {
               ))
             ) : (
               <li className={styles['project-item-disabled']}>No spaces found</li>
+            )}
+            
+            {/* Add Space Button inside dropdown */}
+            {onAddSpaceClick && (
+              <li className="p-2 border-t border-gray-100 mt-1">
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onAddSpaceClick();
+                    setShowDropdown(false);
+                  }}
+                  className="w-full flex items-center justify-center py-2 bg-gray-50 text-[13px] font-medium text-gray-700 rounded-md hover:bg-gray-100 transition-colors"
+                >
+                  + Add Space
+                </button>
+              </li>
             )}
           </ul>
         </div>

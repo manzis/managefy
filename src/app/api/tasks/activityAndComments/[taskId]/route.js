@@ -14,10 +14,19 @@ export async function GET(req, { params }) {
          tc.message, 
          tc.created_at, 
          tc.user_id, 
+         tc.attachment_url,
+         tc.attachment_name,
+         tc.attachment_size,
+         tc.attachment_type,
          u.name AS user,
-         u.avatar AS image_path  -- or u.image_path depending on your schema
+         u.avatar AS image_path,
+         u.role,
+         p.name AS position,
+         c.name AS company_name
        FROM task_comments tc
        JOIN users u ON tc.user_id = u.id
+       LEFT JOIN positions p ON u.position_id = p.id
+       LEFT JOIN companies c ON u.company_id = c.id
        WHERE tc.task_id = ?
        ORDER BY tc.created_at DESC`,
       [taskId]
@@ -40,6 +49,13 @@ export async function GET(req, { params }) {
         image_path: c.image_path,
         created_at: new Date(c.created_at), // keep as Date for sorting
         message: c.message,
+        attachment_url: c.attachment_url,
+        attachment_name: c.attachment_name,
+        attachment_size: c.attachment_size,
+        attachment_type: c.attachment_type,
+        role: c.role,
+        position: c.position,
+        company_name: c.company_name,
       })),
       ...activities.map((a) => ({
         type: 'update',
@@ -47,7 +63,7 @@ export async function GET(req, { params }) {
         message: a.message,
         activity_type: a.activity_type,
       })),
-    ].sort((a, b) => b.created_at - a.created_at); // sort by Date object
+    ].sort((a, b) => a.created_at - b.created_at); // sort ascending: oldest at top, newest at bottom
     
     // After sorting, convert time to string for display if needed
     const formatted = allData.map((item) => ({

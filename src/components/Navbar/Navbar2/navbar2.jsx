@@ -1,5 +1,5 @@
 'use client';
-import styles from './Navbar2.module.css';
+import styles from './navbar2.module.css';
 
 export default function Navbar2() {
   return (

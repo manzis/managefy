@@ -1,33 +1,30 @@
-import { connectToDatabase } from '../../../../../util/db';
+import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '../../auth/[...nextauth]/route';
+import { connectToDatabase } from '../../../../../util/db';
 
 export async function PATCH(req, { params }) {
-  const { id: notificationId } = params;
-
   try {
     const session = await getServerSession(authOptions);
-    if (!session || !session.user?.id) {
-      return new Response('Unauthorized', { status: 401 });
+    if (!session?.user) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const userId = session.user.id;
-    const pool = await connectToDatabase();
+    const { id } = await params;
+    const notificationId = parseInt(id, 10);
+    const userId = parseInt(session.user.id, 10);
 
-    // Only update recipient record for the current user and this notification
+    const pool = await connectToDatabase();
+    
+    // Update the recipient record for this user and notification
     await pool.query(
-      `UPDATE notification_recipients 
-       SET is_read = TRUE 
-       WHERE notification_id = ? AND user_id = ?`,
+      'UPDATE notification_recipients SET is_read = true WHERE notification_id = ? AND user_id = ?',
       [notificationId, userId]
     );
 
-    return new Response(JSON.stringify({ success: true }), {
-      status: 200,
-      headers: { 'Content-Type': 'application/json' },
-    });
+    return NextResponse.json({ success: true }, { status: 200 });
   } catch (error) {
     console.error('Error updating notification recipient:', error);
-    return new Response('Failed to update notification', { status: 500 });
+    return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
   }
 }

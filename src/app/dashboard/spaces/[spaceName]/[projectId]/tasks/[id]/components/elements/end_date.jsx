@@ -1,5 +1,6 @@
 'use client';
 import { useState, useRef, useEffect } from 'react';
+import { useSession } from 'next-auth/react';
 import styles from '../../taskDetail.module.css';
 import useTaskStore from '../../../../../../../../../store/useTaskStore';
 
@@ -10,6 +11,8 @@ function toLocalDateInputValue(dateStr) {
 }
 
 export default function EndDate() {
+  const { data: session } = useSession();
+  const isAdmin = session?.user?.role === 'admin';
   const task = useTaskStore((state) => state.task);
   const [showCalendar, setShowCalendar] = useState(false);
   const [selectedDate, setSelectedDate] = useState(() => {
@@ -53,13 +56,13 @@ export default function EndDate() {
   };
 
   return (
-    <div ref={dropdownRef} className={styles['dropdown-wrapper-date']} style={{ position: 'relative' }}>
+    <div ref={dropdownRef} className={styles['dropdown-wrapper-date']} style={{ position: 'relative', zIndex: showCalendar ? 9999 : 1 }}>
       <div
         className={styles['button-d6']}
-        onClick={() => setShowCalendar((prev) => !prev)}
+        onClick={() => isAdmin && setShowCalendar((prev) => !prev)}
       >
         <div className={styles['text-da']}>
-          <span className={styles['in-progress-f8']}>
+          <span className={`${styles['in-progress-f8']} ${!isAdmin ? 'opacity-60 cursor-not-allowed' : ''}`}>
             {selectedDate || 'Select End Date'}
           </span>
         </div>

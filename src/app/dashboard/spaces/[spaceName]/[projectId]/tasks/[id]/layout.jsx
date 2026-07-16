@@ -13,7 +13,10 @@ export default function TaskDetailsLayout({ children }) {
   const { task, loading, error, fetchTask } = useTaskStore();
 
   useEffect(() => {
-    if (id) fetchTask(id);
+    if (id) {
+      fetchTask(id);
+      fetch(`/api/notifications/markTaskRead?taskId=${id}`, { method: 'PATCH' }).catch(console.error);
+    }
   }, [id, fetchTask]);
 
   if (loading) return <Loader />;

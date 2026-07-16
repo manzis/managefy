@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { connectToDatabase } from '../../../../../util/db';
-
+import { getServerSession } from "next-auth";
+import { authOptions } from "../../auth/[...nextauth]/route";
 export async function GET(req) {
   try {
     const { searchParams } = new URL(req.url);
@@ -10,11 +11,14 @@ export async function GET(req) {
       return new Response(JSON.stringify({ error: 'Missing projectId' }), { status: 400 });
     }
 
+    const session = await getServerSession(authOptions);
+    if (!session || !session.user || !session.user.id) {
+      return new Response(JSON.stringify({ error: 'Unauthorized' }), { status: 401 });
+    }
+
     const pool = await connectToDatabase();
 
-    // Query with counts of files and links per task and formatted dates
-    const [rows] = await pool.query(
-      `
+    let query = `
       SELECT 
         t.id,
         t.name,
@@ -36,10 +40,20 @@ export async function GET(req) {
         FROM task_links
         GROUP BY task_id
       ) l ON t.id = l.task_id
-      WHERE t.project_id = ?
-      `,
-      [projectId]
-    );
+    `;
+    let queryParams = [projectId];
+
+    if (session.user.role !== 'admin') {
+      query += `
+        JOIN task_assignees ta ON t.id = ta.task_id
+        WHERE t.project_id = ? AND ta.user_id = ?
+      `;
+      queryParams.push(session.user.id);
+    } else {
+      query += ` WHERE t.project_id = ?`;
+    }
+
+    const [rows] = await pool.query(query, queryParams);
 
     // Add totalAttachments = attachments + links to each task
     const tasksWithTotals = rows.map(task => ({
@@ -51,6 +65,6 @@ export async function GET(req) {
 
   } catch (error) {
     console.error('Error fetching tasks:', error);
-    return new Response('Failed to fetch tasks', { status: 500 });
+    return new Response(JSON.stringify({ error: 'Failed to fetch tasks' }), { status: 500, headers: { 'Content-Type': 'application/json' } });
   }
 }

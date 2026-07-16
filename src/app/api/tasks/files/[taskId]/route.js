@@ -3,7 +3,7 @@ import { NextResponse } from 'next/server';
 import path from 'path';
 
 export async function GET(req, { params }) {
-  const { taskId } = params;
+  const { taskId } = await params;
 
   try {
     const db = await connectToDatabase();

@@ -8,16 +8,20 @@ import { motion } from 'framer-motion';
 import styles from './tasks.module.css';
 import useTaskStore from '../../../../../../store/useTaskStore';
 import { useParams } from "next/navigation";
+import { useSession } from "next-auth/react";
 import clsx from 'clsx';
 
 const TaskBoard = ({ projectDetails }) => {
   const setSelectedTask = useTaskStore((state) => state.setSelectedTask);
   const params = useParams();
+  const { data: session } = useSession();
+  const isAdmin = session?.user?.role === 'admin';
   const { spaceName, projectId } = params;
   const [tasks, setTasks] = useState([]);
 
   const [newTaskInputs, setNewTaskInputs] = useState({}); // { "To Do": true, ... }
   const [newTaskTitles, setNewTaskTitles] = useState({}); // { "To Do": "New task title" }
+  const [viewMode, setViewMode] = useState('board'); // 'board', 'list', 'grid', 'timeline'
 
 
   useEffect(() => {
@@ -32,6 +36,13 @@ const TaskBoard = ({ projectDetails }) => {
           return;
         }
 
+        const unreadRes = await fetch('/api/notifications/unread');
+        let unreadByTask = {};
+        if (unreadRes.ok) {
+          const unreadData = await unreadRes.json();
+          unreadByTask = unreadData.byTask || {};
+        }
+
         const grouped = ["To Do", "In Progress", "Complete", "Approved"].map((status) => {
           const filtered = data
             .filter(task => task.status === status)
@@ -41,6 +52,7 @@ const TaskBoard = ({ projectDetails }) => {
               attachments: task.totalAttachments || 0,
               dueDate: task.end_date || task.due_date || "",
               priority: task.priority || "Low",
+              unreadCount: unreadByTask[task.id] || 0,
             }));
 
           return {
@@ -82,7 +94,27 @@ const TaskBoard = ({ projectDetails }) => {
   };
 
   return (
-    <div className={styles["main-container"]}>
+    <div className="flex flex-col gap-6 w-full h-full">
+      
+      {/* View Toggle Bar */}
+      <div className="flex items-center gap-2 mb-2">
+        {['board', 'list', 'grid', 'timeline'].map((mode) => (
+          <button
+            key={mode}
+            onClick={() => setViewMode(mode)}
+            className={`px-4 py-2 rounded-lg text-sm font-medium capitalize transition-colors ${
+              viewMode === mode 
+                ? 'bg-white text-gray-900 border border-gray-200' 
+                : 'text-gray-500 hover:text-gray-900 hover:bg-gray-100'
+            }`}
+          >
+            {mode} View
+          </button>
+        ))}
+      </div>
+
+      {viewMode === 'board' && (
+        <div className={styles["main-container"]}>
       <DragDropContext onDragEnd={handleDragEnd}>
         {tasks.map((taskColumn, i) => (
           <Droppable droppableId={i.toString()} key={i} direction="vertical">
@@ -122,8 +154,13 @@ const TaskBoard = ({ projectDetails }) => {
                           {...provided.draggableProps}
                           {...provided.dragHandleProps}
                         >
-                          <div className={styles["frame-1d"]}>
-                            <span className={styles["wordpress-website"]}>{item.title}</span>
+                            <div className={styles["frame-1d"]}>
+                              {item.unreadCount > 0 && (
+                                <div className="absolute top-2 right-2 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-red-500 px-1.5 text-[10px] font-bold text-white shadow-sm z-10">
+                                  {item.unreadCount}
+                                </div>
+                              )}
+                              <span className={styles["wordpress-website"]}>{item.title}</span>
                             <div className={styles["frame-3f"]}>
                               <div className={styles["button-40"]}>
                                 <div className={styles["paperclip-horizontal-41"]}></div>
@@ -149,16 +186,18 @@ const TaskBoard = ({ projectDetails }) => {
                   </Draggable>
                 ))}
 
-                <div className={styles["button-a9"]} onClick={() => {
-                  setNewTaskInputs(prev => ({ ...prev, [taskColumn.status]: true }));
-                }}>
-                  <div className={styles["icon-set-aa"]}>
-                    <div className={styles["four-leaf-clover-ab"]}></div>
+                {isAdmin && (
+                  <div className={styles["button-a9"]} onClick={() => {
+                    setNewTaskInputs(prev => ({ ...prev, [taskColumn.status]: true }));
+                  }}>
+                    <div className={styles["icon-set-aa"]}>
+                      <div className={styles["four-leaf-clover-ab"]}></div>
+                    </div>
+                    <div className={styles["text-ac"]}>
+                      <span className={styles["text-ad"]}>Add a Task</span>
+                    </div>
                   </div>
-                  <div className={styles["text-ac"]}>
-                    <span className={styles["text-ad"]}>Add a Task</span>
-                  </div>
-                </div>
+                )}
                 {newTaskInputs[taskColumn.status] && (
                   <div className={styles["frame-3c"]}>
                     <div className={styles["frame-1d"]}>
@@ -242,6 +281,14 @@ const TaskBoard = ({ projectDetails }) => {
           </Droppable>
         ))}
       </DragDropContext>
+        </div>
+      )}
+
+      {viewMode !== 'board' && (
+        <div className="flex-1 flex flex-col items-center justify-center border-2 border-dashed border-gray-200 rounded-[24px] bg-white/50 text-gray-400 p-10 min-h-[400px]">
+          <p className="text-sm font-medium capitalize">{viewMode} view is currently under construction.</p>
+        </div>
+      )}
     </div>
   );
 };

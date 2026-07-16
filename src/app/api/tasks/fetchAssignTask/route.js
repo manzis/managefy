@@ -60,6 +60,6 @@ export async function GET(req) {
 
   } catch (error) {
     console.error('Error fetching tasks:', error);
-    return new Response('Failed to fetch tasks', { status: 500 });
+    return new Response(JSON.stringify({ error: 'Failed to fetch tasks' }), { status: 500, headers: { 'Content-Type': 'application/json' } });
   }
 }

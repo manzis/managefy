@@ -2,7 +2,7 @@
 import { connectToDatabase } from '../../../../util/db';
 
 export async function PUT(req, { params }) {
-  const taskId = params.id;
+  const { id: taskId } = await params;
 
   try {
     const { title } = await req.json();
