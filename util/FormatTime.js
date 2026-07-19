@@ -1,9 +1,7 @@
 // utils/formatTime.js
 export function formatTimeAgo(dateString) {
     if (!dateString) return '';
-    const str = typeof dateString === 'string' && dateString.endsWith('Z') 
-      ? dateString.slice(0, -1) 
-      : dateString;
+    const str = dateString;
     const then = new Date(str);
     if (isNaN(then)) return '';
   

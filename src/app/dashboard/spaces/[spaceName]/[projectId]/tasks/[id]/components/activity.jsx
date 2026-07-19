@@ -77,21 +77,82 @@ const formatMessage = (text, isCurrentUser = false, searchTerm = '') => {
 const getUpdateIcon = (message) => {
   const msgLower = message?.toLowerCase() || '';
   if (msgLower.includes('date') || msgLower.includes('deadline')) {
-    return <svg className="w-5 h-5 text-orange-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>;
+    return <svg className="w-3.5 h-3.5 text-orange-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>;
   } else if (msgLower.includes('progress') || msgLower.includes('status') || msgLower.includes('stage')) {
-    return <svg className="w-5 h-5 text-blue-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>;
+    return <svg className="w-3.5 h-3.5 text-blue-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>;
   } else if (msgLower.includes('priority')) {
-    return <svg className="w-5 h-5 text-red-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 21v-4m0 0V5a2 2 0 012-2h6.5l1 1H21l-3 6 3 6h-8.5l-1-1H5a2 2 0 00-2 2zm9-13.5V9" /></svg>;
+    return <svg className="w-3.5 h-3.5 text-red-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 21v-4m0 0V5a2 2 0 012-2h6.5l1 1H21l-3 6 3 6h-8.5l-1-1H5a2 2 0 00-2 2zm9-13.5V9" /></svg>;
   } else if (msgLower.includes('file') || msgLower.includes('upload') || msgLower.includes('deleted')) {
-    return <svg className="w-5 h-5 text-purple-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13" /></svg>;
+    return <svg className="w-3.5 h-3.5 text-purple-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13" /></svg>;
   } else if (msgLower.includes('assign')) {
-    return <svg className="w-5 h-5 text-green-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" /></svg>;
+    return <svg className="w-3.5 h-3.5 text-green-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" /></svg>;
   } else {
-    return <svg className="w-5 h-5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>;
+    return <svg className="w-3.5 h-3.5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>;
   }
 };
 
 const EMPTY_ARRAY = [];
+
+const ExpandableUpdate = ({ entry, index, searchTerm }) => {
+  const [isExpanded, setIsExpanded] = useState(false);
+  const textRef = useRef(null);
+  const [isTruncated, setIsTruncated] = useState(false);
+
+  useEffect(() => {
+    if (textRef.current) {
+      setIsTruncated(textRef.current.scrollHeight > textRef.current.clientHeight);
+    }
+  }, [entry.message]);
+
+  return (
+    <motion.div
+      key={`update-${entry.id || index}`}
+      id={`msg-${entry.id || index}`}
+      className="flex flex-col w-full my-1 items-center justify-center"
+      initial="hidden"
+      animate="visible"
+      exit="exit"
+      layout
+    >
+      <div className="flex flex-col bg-gray-50/80 px-3 py-2 rounded-[14px] border border-gray-100/60 max-w-[90%]">
+        <div className="flex items-start gap-2">
+          <div className="flex items-center justify-center bg-white p-1 rounded-full border border-gray-100 shrink-0 mt-0.5">
+            {getUpdateIcon(entry.message)}
+          </div>
+          
+          <div className="flex flex-col flex-1 min-w-0 pt-0.5">
+            <span
+              ref={textRef}
+              className={`text-[11px] text-gray-600 font-medium leading-tight break-words ${!isExpanded ? 'line-clamp-2' : ''}`}
+              dangerouslySetInnerHTML={{ __html: formatMessage(entry.message, false, searchTerm) }}
+            ></span>
+            
+            {isTruncated && !isExpanded && (
+              <button 
+                onClick={() => setIsExpanded(true)}
+                className="text-[10px] text-blue-500 hover:text-blue-600 font-semibold mt-1 self-start"
+              >
+                Read more
+              </button>
+            )}
+            {isExpanded && (
+              <button 
+                onClick={() => setIsExpanded(false)}
+                className="text-[10px] text-blue-500 hover:text-blue-600 font-semibold mt-1 self-start"
+              >
+                Show less
+              </button>
+            )}
+          </div>
+          
+          <span className="text-[9px] text-gray-400 whitespace-nowrap ml-1 shrink-0 pt-1">
+            {formatTimeAgo(entry.time)}
+          </span>
+        </div>
+      </div>
+    </motion.div>
+  );
+};
 
 export default function Activity({ onMentionCountChange }) {
   const { data: session } = useSession();
@@ -472,30 +533,7 @@ export default function Activity({ onMentionCountChange }) {
               );
             } else if (entry.type === 'update') {
               return (
-                <motion.div
-                  key={`update-${entry.id || index}`}
-                  id={`msg-${entry.id || index}`}
-                  className="flex flex-col w-full my-1 items-center justify-center"
-                  initial="hidden"
-                  animate="visible"
-                  exit="exit"
-                  layout
-                >
-                  <div className="flex items-center gap-2 bg-gray-50/80 px-3 py-1.5 rounded-full border border-gray-100/60 max-w-[90%]">
-                    <div className="flex items-center justify-center bg-white p-1 rounded-full border border-gray-100 shrink-0">
-                      {getUpdateIcon(entry.message)}
-                    </div>
-                    
-                    <span
-                      className="text-[13px] text-gray-600 font-medium leading-tight line-clamp-2 break-words"
-                      dangerouslySetInnerHTML={{ __html: formatMessage(entry.message, false, searchTerm) }}
-                    ></span>
-                    
-                    <span className="text-[10px] text-gray-400 whitespace-nowrap ml-1 shrink-0">
-                      {formatTimeAgo(entry.time)}
-                    </span>
-                  </div>
-                </motion.div>
+                <ExpandableUpdate key={`update-${entry.id || index}`} entry={entry} index={index} searchTerm={searchTerm} />
               );
             }
           })}
