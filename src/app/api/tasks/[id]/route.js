@@ -73,7 +73,9 @@ export async function GET(req, { params }) {
       `SELECT 
          id, 
          task_id, 
-         user_id 
+         user_id,
+         has_viewed_assignment,
+         has_viewed_approval
        FROM task_assignees 
        WHERE task_id = ?`,
       [id]

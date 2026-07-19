@@ -1,11 +1,13 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import SidePanelNav from './sidePanelNav';
 import styles from '../taskDetail.module.css';
 import useTaskStore from '../../../../../../../../store/useTaskStore';
 import { mutate } from 'swr';
+import { useSession } from 'next-auth/react';
+import ApprovalSuccessModal from './ApprovalSuccessModal';
 
 // Tab components
 import Activity from './activity';
@@ -16,8 +18,58 @@ export default function SidePanelLayout() {
   const [activeTab, setActiveTab] = useState('activity');
   const [isNavOpen, setIsNavOpen] = useState(false);
   const [mentionCount, setMentionCount] = useState(0);
-  const { task } = useTaskStore();
+  const { task, setTask } = useTaskStore();
   const taskId = task?.id;
+  const { data: session } = useSession();
+
+  const [showModal, setShowModal] = useState(false);
+  const [modalType, setModalType] = useState(null);
+
+  useEffect(() => {
+    if (!task || !session?.user?.id) return;
+
+    const currentUserId = session.user.id;
+    const assignmentRecord = task.assignees?.find(a => Number(a.user_id) === Number(currentUserId));
+    
+    if (assignmentRecord) {
+      // 1. Check for New Assignment
+      if (!assignmentRecord.has_viewed_assignment) {
+        setModalType('NewAssignment');
+        setShowModal(true);
+        // Mark as viewed
+        fetch(`/api/tasks/${taskId}/markViewed`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ has_viewed_assignment: true })
+        }).then(() => mutate('/api/tasks/unreadAssigned'));
+        
+        // Update local state so it doesn't trigger again
+        const updatedAssignees = task.assignees.map(a => 
+          Number(a.user_id) === Number(currentUserId) ? { ...a, has_viewed_assignment: true } : a
+        );
+        setTask({ ...task, assignees: updatedAssignees });
+        return; // Don't show approval if we're showing assignment first
+      }
+
+      // 2. Check for Approval
+      if (task.approval === 'Approved' && !assignmentRecord.has_viewed_approval) {
+        setModalType('Approved');
+        setShowModal(true);
+        // Mark as viewed
+        fetch(`/api/tasks/${taskId}/markViewed`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ has_viewed_approval: true })
+        }).then(() => mutate('/api/tasks/unreadAssigned'));
+        
+        // Update local state
+        const updatedAssignees = task.assignees.map(a => 
+          Number(a.user_id) === Number(currentUserId) ? { ...a, has_viewed_approval: true } : a
+        );
+        setTask({ ...task, assignees: updatedAssignees });
+      }
+    }
+  }, [task, session, taskId, setTask]);
 
   const handleRefresh = () => {
     if (activeTab === 'activity' && taskId) {
@@ -58,9 +110,10 @@ export default function SidePanelLayout() {
 
 
   return (
-    <div className={`${styles['frame-11f']} !w-full !max-w-full !h-full !flex !flex-col overflow-hidden !p-2 lg:!p-2.5 bg-gray-50/50 rounded-xl !border-none`}>
-      <div className={`${styles['frame-120']} !w-full !max-w-full !flex-1 !flex !flex-col overflow-hidden bg-white rounded-2xl !border-none`}>
-        <div className={`${styles['frame-121']} !w-full !max-w-full !flex-1 !flex !flex-col overflow-hidden relative`}>
+    <>
+      <div className={`${styles['frame-11f']} !w-full !max-w-full !h-full !flex !flex-col overflow-hidden !p-2 lg:!p-2.5 bg-gray-50/50 rounded-xl !border-none`}>
+        <div className={`${styles['frame-120']} !w-full !max-w-full !flex-1 !flex !flex-col overflow-hidden bg-white rounded-2xl !border-none`}>
+          <div className={`${styles['frame-121']} !w-full !max-w-full !flex-1 !flex !flex-col overflow-hidden relative`}>
           <div className={`${styles['frame-122']} !w-full !max-w-full !flex-1 !flex !flex-col overflow-hidden`}>
             <div className={`${styles['frame-123']} flex justify-between items-center w-full px-2 py-1`}>
               <div className={styles['frame-124']} style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -150,6 +203,14 @@ export default function SidePanelLayout() {
           </AnimatePresence>
         </div>
       </div>
-    </div>
+      
+      {/* Modal logic handled locally in the side panel for task opens */}
+      <ApprovalSuccessModal 
+        isOpen={showModal} 
+        onClose={() => setShowModal(false)} 
+        type={modalType} 
+      />
+      </div>
+    </>
   );
 }

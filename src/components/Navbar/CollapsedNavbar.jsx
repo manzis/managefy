@@ -2,6 +2,7 @@
 
 import { useRouter, usePathname } from 'next/navigation';
 import { useSession } from 'next-auth/react';
+import useSWR from 'swr';
 import { 
   LayoutDashboard, Briefcase, CheckSquare, Users, 
   MessageSquare, HardDrive, UserPlus, FileText, 
@@ -98,7 +99,12 @@ export default function CollapsedNavbar({ toggleNavbar }) {
       .catch(console.error);
   }, []);
 
-  const NavIcon = ({ icon: Icon, path, isActive, onClick, tooltip }) => (
+  const { data: unreadData } = useSWR(session ? '/api/tasks/unreadAssigned' : null, fetcher, {
+    refreshInterval: 15000 // Poll every 15 seconds
+  });
+  const unreadCount = unreadData?.count || 0;
+
+  const NavIcon = ({ icon: Icon, path, isActive, onClick, tooltip, badgeCount }) => (
     <button
       onClick={(e) => {
         if (onClick) onClick(e);
@@ -117,6 +123,12 @@ export default function CollapsedNavbar({ toggleNavbar }) {
         "absolute left-0 top-1/2 h-4 w-1 -translate-y-1/2 rounded-r bg-[#1c1c1c] transition-transform duration-300",
         isActive ? "scale-x-100 opacity-100" : "scale-x-0 opacity-0"
       )} />
+      
+      {badgeCount > 0 && (
+        <div className="absolute -top-1 -right-1 flex h-[16px] min-w-[16px] items-center justify-center rounded-full bg-red-500 px-1 text-[9px] font-bold text-white shadow-sm border-2 border-white">
+          {badgeCount > 99 ? '99+' : badgeCount}
+        </div>
+      )}
       
       {/* Tooltip on hover */}
       <div className="absolute left-12 rounded bg-black px-2 py-1 text-[11px] font-medium text-white opacity-0 transition-opacity group-hover:opacity-100 pointer-events-none whitespace-nowrap z-50">
@@ -167,7 +179,8 @@ export default function CollapsedNavbar({ toggleNavbar }) {
           icon={CheckSquare} 
           path="/dashboard/pages/mytasks" 
           isActive={pathname === '/dashboard/pages/mytasks'} 
-          tooltip="My Tasks" 
+          tooltip="My Tasks"
+          badgeCount={unreadCount}
         />
         <NavIcon 
           icon={Users} 

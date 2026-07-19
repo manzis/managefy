@@ -2,13 +2,21 @@
 
 import { usePathname, useRouter } from 'next/navigation';
 import { useSession } from 'next-auth/react';
+import useSWR from 'swr';
 import clsx from 'classnames';
+
+const fetcher = (url) => fetch(url).then((res) => res.json());
 
 export default function Pages() {
   const pathname = usePathname();
   const router = useRouter();
   const { data: session } = useSession();
   const isAdmin = session?.user?.role === 'admin';
+
+  const { data: unreadData } = useSWR(session ? '/api/tasks/unreadAssigned' : null, fetcher, {
+    refreshInterval: 15000 // Poll every 15 seconds
+  });
+  const unreadCount = unreadData?.count || 0;
 
   const pages = [
     {
@@ -117,9 +125,16 @@ export default function Pages() {
               )}
             ></div>
 
-            <div className="pl-1 flex items-center gap-2">
-              <span className="text-[#1c1c1c] opacity-80">{page.icon}</span>
-              <span className="text-[14px] font-[500] font-inter">{page.label}</span>
+            <div className="pl-1 flex items-center justify-between w-full pr-2">
+              <div className="flex items-center gap-2">
+                <span className="text-[#1c1c1c] opacity-80">{page.icon}</span>
+                <span className="text-[14px] font-[500] font-inter">{page.label}</span>
+              </div>
+              {page.id === 'mytasks' && unreadCount > 0 && (
+                <div className="flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white shadow-sm">
+                  {unreadCount > 99 ? '99+' : unreadCount}
+                </div>
+              )}
             </div>
           </button>
         );
