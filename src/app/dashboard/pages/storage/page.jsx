@@ -4,12 +4,15 @@ import { useState, useEffect, useRef } from 'react';
 import { 
   Folder, FileText, Search, Plus, Upload, 
   MoreVertical, Download, Link as LinkIcon, 
-  Trash2, ShieldAlert, FolderOpen, ArrowLeft, Edit2, Info, Copy, Scissors, ClipboardPaste
+  Trash2, ShieldAlert, Shield, FolderOpen, ArrowLeft, Edit2, Info, Copy, Scissors, ClipboardPaste
 } from 'lucide-react';
 import { format } from 'date-fns';
 import { useToast } from '../../../../components/toast/ToastContext';
+import { useSession } from 'next-auth/react';
 
 export default function StoragePage() {
+  const { data: session } = useSession();
+  const isAdmin = session?.user?.role === 'admin';
   const { showToast } = useToast();
   
   const [activeTab, setActiveTab] = useState('drive'); // 'drive' or 'system'
@@ -22,6 +25,7 @@ export default function StoragePage() {
   const [search, setSearch] = useState('');
   
   const fileInputRef = useRef(null);
+  const [uploadAsSecure, setUploadAsSecure] = useState(false);
 
   // Modal states
   const [isNewFolderModalOpen, setIsNewFolderModalOpen] = useState(false);
@@ -129,6 +133,7 @@ export default function StoragePage() {
       formData.append('files', selectedFiles[i]);
     }
     if (currentFolder) formData.append('folder_id', currentFolder);
+    if (uploadAsSecure) formData.append('is_secure', 'true');
     
     try {
       showToast?.('Info', 'Uploading files...', 'info');
@@ -226,6 +231,40 @@ export default function StoragePage() {
       fetchDriveContents(currentFolder);
     } catch (err) {
       showToast?.('Error', err.message || 'Failed to delete folder', 'error');
+    }
+  };
+
+  const handleToggleFilePrivacy = async (file) => {
+    try {
+      const res = await fetch(`/api/storage/files/${file.id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ is_secure: !file.is_secure })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error);
+      
+      showToast?.('Success', `File is now ${!file.is_secure ? 'Private' : 'Public'}`, 'success');
+      fetchDriveContents(currentFolder);
+    } catch (err) {
+      showToast?.('Error', err.message || 'Failed to update privacy', 'error');
+    }
+  };
+
+  const handleToggleFolderPrivacy = async (folder) => {
+    try {
+      const res = await fetch(`/api/storage/folders/${folder.id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ is_secure: !folder.is_secure })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error);
+      
+      showToast?.('Success', `Folder is now ${!folder.is_secure ? 'Private' : 'Public'}`, 'success');
+      fetchDriveContents(currentFolder);
+    } catch (err) {
+      showToast?.('Error', err.message || 'Failed to update privacy', 'error');
     }
   };
 
@@ -369,7 +408,7 @@ export default function StoragePage() {
           </div>
         </div>
         
-        {activeTab === 'drive' && (
+        {activeTab === 'drive' && isAdmin && (
           <div className="flex items-center gap-3">
             <input 
               type="file" 
@@ -392,6 +431,17 @@ export default function StoragePage() {
                 <ClipboardPaste className="w-4 h-4" /> Paste {clipboard.action === 'cut' ? '(Move)' : '(Copy)'}
               </button>
             )}
+            <label className="flex items-center gap-2 cursor-pointer hover:bg-gray-50 px-3 py-1.5 rounded-full transition-colors border border-transparent hover:border-gray-100">
+              <input 
+                type="checkbox" 
+                checked={uploadAsSecure}
+                onChange={(e) => setUploadAsSecure(e.target.checked)}
+                className="w-3.5 h-3.5 rounded text-black focus:ring-black accent-black"
+              />
+              <span className="text-xs font-medium text-gray-700 flex items-center gap-1.5">
+                Private <ShieldAlert className="w-3 h-3 text-amber-500" />
+              </span>
+            </label>
             <button 
               onClick={() => fileInputRef.current?.click()}
               className="flex items-center gap-1.5 px-4 py-2 text-white bg-black rounded-full hover:bg-gray-800 transition-colors font-medium text-xs"
@@ -415,7 +465,7 @@ export default function StoragePage() {
               <div>
                 <h3 className="text-sm font-semibold text-gray-700 mb-4">Folders</h3>
                 <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3">
-                  {folders.map(f => (
+                  {folders.filter(f => f.name.toLowerCase().includes(search.toLowerCase())).map(f => (
                     <div 
                       key={f.id} 
                       onClick={() => setCurrentFolder(f.id)}
@@ -431,18 +481,19 @@ export default function StoragePage() {
                         <h4 className="font-semibold text-gray-900 truncate text-[13px]">{f.name}</h4>
                         <p className="text-[10px] text-gray-400 mt-0.5">{f._count?.files || 0} files</p>
                       </div>
-                      <div className="relative ml-2">
-                        <button 
-                          onClick={(e) => { 
-                            e.stopPropagation(); 
-                            setActiveDropdown(activeDropdown === `folder-${f.id}` ? null : `folder-${f.id}`); 
-                          }}
-                          className="text-gray-400 hover:text-gray-900 p-1 opacity-0 group-hover:opacity-100 transition-opacity rounded-md"
-                        >
-                          <MoreVertical className="w-4 h-4" />
-                        </button>
-                        
-                        {activeDropdown === `folder-${f.id}` && (
+                      {isAdmin && (
+                        <div className="relative ml-2">
+                          <button 
+                            onClick={(e) => { 
+                              e.stopPropagation(); 
+                              setActiveDropdown(activeDropdown === `folder-${f.id}` ? null : `folder-${f.id}`); 
+                            }}
+                            className="text-gray-400 hover:text-gray-900 p-1 opacity-0 group-hover:opacity-100 transition-opacity rounded-md"
+                          >
+                            <MoreVertical className="w-4 h-4" />
+                          </button>
+                          
+                          {activeDropdown === `folder-${f.id}` && (
                           <div className="absolute right-0 top-full mt-1 w-40 bg-white border border-gray-200 rounded-xl shadow-lg overflow-hidden z-10 py-1" onClick={(e) => e.stopPropagation()}>
                             <button 
                               onClick={() => { setActiveDropdown(null); setFolderToRename(f); setNewFolderName(f.name); }}
@@ -468,6 +519,12 @@ export default function StoragePage() {
                             >
                               <Info className="w-3.5 h-3.5" /> Info
                             </button>
+                            <button 
+                              onClick={() => { setActiveDropdown(null); handleToggleFolderPrivacy(f); }}
+                              className="w-full flex items-center gap-2 px-3 py-2 text-[12px] text-gray-700 hover:bg-gray-50 text-left"
+                            >
+                              {f.is_secure ? <Shield className="w-3.5 h-3.5" /> : <ShieldAlert className="w-3.5 h-3.5" />} {f.is_secure ? 'Make Public' : 'Make Private'}
+                            </button>
                             <div className="h-px bg-gray-100 my-1"></div>
                             <button 
                               onClick={() => { setActiveDropdown(null); handleDeleteFolder(f.id); }}
@@ -477,7 +534,8 @@ export default function StoragePage() {
                             </button>
                           </div>
                         )}
-                      </div>
+                        </div>
+                      )}
                     </div>
                   ))}
                 </div>
@@ -494,7 +552,7 @@ export default function StoragePage() {
                 </div>
               ) : (
                 <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3">
-                  {files.map(f => (
+                  {files.filter(f => f.file_name.toLowerCase().includes(search.toLowerCase())).map(f => (
                     <div 
                       key={f.id} 
                       onClick={() => { setFileInfo(f); setFolderInfo(null); }}
@@ -506,18 +564,19 @@ export default function StoragePage() {
                         <div className="p-2 bg-gray-50 rounded-lg text-gray-500">
                           <FileText className="w-4 h-4" />
                         </div>
-                        <div className="relative">
-                          <button 
-                            onClick={(e) => { 
-                              e.stopPropagation(); 
-                              setActiveDropdown(activeDropdown === `file-${f.id}` ? null : `file-${f.id}`); 
-                            }}
-                            className="text-gray-400 hover:text-gray-900 p-1 opacity-0 group-hover:opacity-100 transition-opacity rounded-md"
-                          >
-                            <MoreVertical className="w-3.5 h-3.5" />
-                          </button>
-                          
-                          {activeDropdown === `file-${f.id}` && (
+                        {isAdmin && (
+                          <div className="relative">
+                            <button 
+                              onClick={(e) => { 
+                                e.stopPropagation(); 
+                                setActiveDropdown(activeDropdown === `file-${f.id}` ? null : `file-${f.id}`); 
+                              }}
+                              className="text-gray-400 hover:text-gray-900 p-1 opacity-0 group-hover:opacity-100 transition-opacity rounded-md"
+                            >
+                              <MoreVertical className="w-3.5 h-3.5" />
+                            </button>
+                            
+                            {activeDropdown === `file-${f.id}` && (
                             <div className="absolute right-0 top-full mt-1 w-40 bg-white border border-gray-200 rounded-xl shadow-lg overflow-hidden z-10 py-1" onClick={(e) => e.stopPropagation()}>
                               <button 
                                 onClick={() => { setActiveDropdown(null); setFileToRename(f); setNewFileName(f.file_name); }}
@@ -543,6 +602,12 @@ export default function StoragePage() {
                               >
                                 <Info className="w-3.5 h-3.5" /> Info
                               </button>
+                              <button 
+                                onClick={() => { setActiveDropdown(null); handleToggleFilePrivacy(f); }}
+                                className="w-full flex items-center gap-2 px-3 py-2 text-[12px] text-gray-700 hover:bg-gray-50 text-left"
+                              >
+                                {f.is_secure ? <Shield className="w-3.5 h-3.5" /> : <ShieldAlert className="w-3.5 h-3.5" />} {f.is_secure ? 'Make Public' : 'Make Private'}
+                              </button>
                               <div className="h-px bg-gray-100 my-1"></div>
                               <button 
                                 onClick={() => { setActiveDropdown(null); handleDeleteFile(f.id); }}
@@ -552,7 +617,8 @@ export default function StoragePage() {
                               </button>
                             </div>
                           )}
-                        </div>
+                          </div>
+                        )}
                       </div>
                       <h4 className="font-semibold text-gray-900 truncate text-[12.5px]" title={f.file_name}>{f.file_name}</h4>
                       <p className="text-[10px] text-gray-400 mt-0.5">{formatBytes(f.file_size_bytes)}</p>
@@ -704,17 +770,19 @@ export default function StoragePage() {
                 </div>
               </div>
               
-              <div className="mt-8 pt-6 border-t border-gray-100">
-                 <button 
-                  onClick={() => {
-                    if (fileInfo) { handleDeleteFile(fileInfo.id); setFileInfo(null); }
-                    else if (folderInfo) { handleDeleteFolder(folderInfo.id); setFolderInfo(null); }
-                  }}
-                  className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-red-50 text-red-600 border border-red-100 rounded-xl text-xs font-semibold hover:bg-red-100 transition-colors"
-                >
-                  <Trash2 className="w-3.5 h-3.5" /> Delete {fileInfo ? 'File' : 'Folder'}
-                </button>
-              </div>
+              {isAdmin && (
+                <div className="mt-8 pt-6 border-t border-gray-100">
+                   <button 
+                    onClick={() => {
+                      if (fileInfo) { handleDeleteFile(fileInfo.id); setFileInfo(null); }
+                      else if (folderInfo) { handleDeleteFolder(folderInfo.id); setFolderInfo(null); }
+                    }}
+                    className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-red-50 text-red-600 border border-red-100 rounded-xl text-xs font-semibold hover:bg-red-100 transition-colors"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" /> Delete {fileInfo ? 'File' : 'Folder'}
+                  </button>
+                </div>
+              )}
             </div>
           </div>
         )}
@@ -743,20 +811,22 @@ export default function StoragePage() {
                   placeholder="e.g. Invoices 2026"
                 />
               </div>
-              <label className="flex items-center gap-3 p-3 border border-gray-200 rounded-xl cursor-pointer hover:bg-gray-50 transition-colors">
-                <input 
-                  type="checkbox" 
-                  checked={folderData.is_secure}
-                  onChange={(e) => setFolderData({...folderData, is_secure: e.target.checked})}
-                  className="w-4 h-4 rounded text-black focus:ring-black accent-black"
-                />
-                <div>
-                  <div className="font-semibold text-sm text-gray-900 flex items-center gap-1.5">
-                    Secure Folder <ShieldAlert className="w-3.5 h-3.5 text-amber-500" />
+              {isAdmin && (
+                <label className="flex items-center gap-3 p-3 border border-gray-200 rounded-xl cursor-pointer hover:bg-gray-50 transition-colors">
+                  <input 
+                    type="checkbox" 
+                    checked={folderData.is_secure}
+                    onChange={(e) => setFolderData({...folderData, is_secure: e.target.checked})}
+                    className="w-4 h-4 rounded text-black focus:ring-black accent-black"
+                  />
+                  <div>
+                    <div className="font-semibold text-sm text-gray-900 flex items-center gap-1.5">
+                      Private Folder <ShieldAlert className="w-3.5 h-3.5 text-amber-500" />
+                    </div>
+                    <div className="text-[11px] text-gray-500">Restricts access to specific business credentials and contracts. Employees cannot see this folder.</div>
                   </div>
-                  <div className="text-[11px] text-gray-500">Restricts access to specific business credentials and contracts.</div>
-                </div>
-              </label>
+                </label>
+              )}
               
               <div className="pt-4 flex gap-3">
                 <button type="button" onClick={() => setIsNewFolderModalOpen(false)} className="flex-1 px-4 py-2.5 text-sm font-medium text-gray-700 bg-white border border-gray-200 rounded-xl hover:bg-gray-50 transition-colors">Cancel</button>

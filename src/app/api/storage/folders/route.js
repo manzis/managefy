@@ -6,15 +6,22 @@ import { NextResponse } from 'next/server';
 export async function GET(req) {
   try {
     const session = await getServerSession(authOptions);
-    if (!session || session.user.role !== 'admin') {
+    if (!session || !session.user || (session.user.role !== 'admin' && session.user.role !== 'employee')) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
     const companyId = session.user.company_id || null;
+    const isAdmin = session.user.role === 'admin';
 
     const { searchParams } = new URL(req.url);
     const parentId = searchParams.get('parent_id');
 
     let whereClause = { company_id: companyId };
+    
+    // If not admin, restrict to non-secure folders only
+    if (!isAdmin) {
+      whereClause.is_secure = false;
+    }
+
     if (parentId) {
       whereClause.parent_id = parseInt(parentId);
     } else {
@@ -41,10 +48,11 @@ export async function GET(req) {
 export async function POST(req) {
   try {
     const session = await getServerSession(authOptions);
-    if (!session || session.user.role !== 'admin') {
+    if (!session || !session.user || session.user.role !== 'admin') {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
     const companyId = session.user.company_id || null;
+    const isAdmin = session.user.role === 'admin';
 
     const data = await req.json();
     const { name, parent_id, is_secure, client_id } = data;
@@ -57,7 +65,7 @@ export async function POST(req) {
       data: {
         name,
         parent_id: parent_id ? parseInt(parent_id) : null,
-        is_secure: is_secure || false,
+        is_secure: isAdmin ? (is_secure || false) : false, // Force false for employees
         client_id: client_id ? parseInt(client_id) : null,
         company_id: companyId
       }

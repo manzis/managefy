@@ -13,7 +13,7 @@ export async function PATCH(request, { params }) {
 
         const { action } = await request.json(); // action can be 'trash', 'read'
 
-        const userId = session.user.id;
+        const userId = parseInt(session.user.id);
 
         // First check if user is sender or receiver
         const message = await prisma.messages.findUnique({
@@ -48,6 +48,36 @@ export async function PATCH(request, { params }) {
         return NextResponse.json({ success: true, message: updatedMessage });
     } catch (error) {
         console.error('Error updating message:', error);
+        return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
+    }
+}
+
+export async function DELETE(request, { params }) {
+    try {
+        const session = await getServerSession(authOptions);
+        if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+
+        const messageId = parseInt(params.id);
+        if (isNaN(messageId)) return NextResponse.json({ error: 'Invalid ID' }, { status: 400 });
+
+        const userId = parseInt(session.user.id);
+
+        const message = await prisma.messages.findUnique({
+            where: { id: messageId }
+        });
+
+        if (!message) return NextResponse.json({ error: 'Message not found' }, { status: 404 });
+        if (message.sender_id !== userId && message.receiver_id !== userId) {
+            return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+        }
+
+        await prisma.messages.delete({
+            where: { id: messageId }
+        });
+
+        return NextResponse.json({ success: true });
+    } catch (error) {
+        console.error('Error deleting message:', error);
         return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
     }
 }

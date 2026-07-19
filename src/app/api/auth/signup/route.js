@@ -17,7 +17,9 @@ export async function POST(req) {
     });
 
     if (existingUser) {
-      return NextResponse.json({ error: 'User with this email already exists' }, { status: 409 });
+      if (existingUser.email_verified_at) {
+        return NextResponse.json({ error: 'User with this email already exists' }, { status: 409 });
+      }
     }
 
     // Hash password
@@ -42,18 +44,37 @@ export async function POST(req) {
       companyId = company.id;
     }
 
-    // Create User
-    await prisma.users.create({
-      data: {
-        email,
-        password: hashedPassword,
-        name: email.split('@')[0], // placeholder name
-        company_id: companyId,
-        otp_code: otpCode,
-        otp_expires_at: otpExpiresAt,
-        role: 'admin', // the creator of the company can be an admin by default
-      },
-    });
+    if (existingUser) {
+      // User is unverified, update them instead of deleting to avoid foreign key constraint errors
+      await prisma.users.update({
+        where: { id: existingUser.id },
+        data: {
+          password: hashedPassword,
+          name: email.split('@')[0],
+          company_id: companyId,
+          otp_code: otpCode,
+          otp_expires_at: otpExpiresAt,
+          role: 'admin',
+        },
+      });
+      // Optionally cleanup old orphaned company
+      if (existingUser.company_id && existingUser.company_id !== companyId) {
+        await prisma.companies.delete({ where: { id: existingUser.company_id } }).catch(() => {});
+      }
+    } else {
+      // Create User
+      await prisma.users.create({
+        data: {
+          email,
+          password: hashedPassword,
+          name: email.split('@')[0],
+          company_id: companyId,
+          otp_code: otpCode,
+          otp_expires_at: otpExpiresAt,
+          role: 'admin',
+        },
+      });
+    }
 
     // Send OTP via email
     await sendMail({

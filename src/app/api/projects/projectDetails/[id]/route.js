@@ -19,7 +19,19 @@ export async function GET(req, { params }) {
         _count: {
           select: { tasks: true }
         },
-        clients: true
+        clients: true,
+        tasks: {
+          include: {
+            task_assignees: {
+              include: {
+                users: {
+                  select: { name: true, avatar: true }
+                }
+              }
+            },
+            task_budgets: true
+          }
+        }
       }
     });
 

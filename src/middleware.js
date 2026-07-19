@@ -37,6 +37,9 @@ export async function middleware(req) {
     if (token.role !== "admin" && token.role !== "employee") {
       return NextResponse.redirect(new URL("/unauthorized", req.url));
     }
+    if (token.role === "admin" && !token.company_id) {
+      return NextResponse.redirect(new URL("/setup-company", req.url));
+    }
   }
 
   return NextResponse.next();

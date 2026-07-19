@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { mutate } from 'swr';
 import styles from '../../taskDetail.module.css';
 import useTaskStore from '../../../../../../../../../store/useTaskStore';
 
@@ -57,6 +58,11 @@ export default function Status() {
             if (!res.ok) {
                 console.error('Failed to update status');
                 // Revert UI if needed
+            } else {
+                mutate(`/api/tasks/activityAndComments/${task.id}`);
+                if (task?.project_id) {
+                    mutate(`/api/projects/${task.project_id}/activities`);
+                }
             }
         } catch (err) {
             console.error('Error updating status:', err);

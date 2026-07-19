@@ -78,7 +78,7 @@ export default function SidePanelNav({ activeTab, setActiveTab }) {
         </div>
 
         {showMore && (
-          <div className="absolute right-0 bottom-full mb-2 w-48 bg-white rounded-xl shadow-lg border border-gray-100 py-2 z-50 animate-in fade-in slide-in-from-bottom-2">
+          <div className="absolute right-full top-0 mr-2 w-48 bg-white rounded-xl shadow-lg border border-gray-100 py-2 z-50 animate-in fade-in slide-in-from-right-2">
             <div className="px-3 py-1.5 text-[10px] font-bold text-gray-400 uppercase tracking-wider">Integrations</div>
             
             <button onClick={handleAppClick} className="w-full flex items-center gap-3 px-3 py-2 hover:bg-gray-50 transition-colors text-left">

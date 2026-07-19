@@ -6,18 +6,15 @@ import TaskHeader from './taskHeader';
 
 export default function TaskComponent() {
   return (
-    <div className={styles['frame-af']}>
-      <div className={styles['frame-b0']}>
-        <div className={styles['frame-b1']}>
-<TaskHeader/>
-
-<TaskKeyInfo/>       
+    <div className={`${styles['frame-af']} !w-full !max-w-full !shadow-none`}>
+      <div className={`${styles['frame-b0']} !w-full !max-w-full !shadow-none`}>
+        <div className={`${styles['frame-b1']} !w-full !max-w-full !shadow-none`}>
+          <TaskHeader/>
+          <TaskKeyInfo/>       
         </div>
-<TaskDescription/>
+        <TaskDescription/>
       </div>
-<UploadedFiles/>
-
-
+      <UploadedFiles/>
     </div>
   );
 }

@@ -25,9 +25,16 @@ export default function TaskDetailsLayout({ children }) {
   
 
   return (
-    <div className={styles["frame-ae"]}>
-      <TaskInfo />
-      <SidePanel  />
+    <div className="flex flex-col lg:flex-row w-full min-h-[calc(100vh-100px)] lg:h-[calc(100vh-100px)] gap-4 lg:gap-6 overflow-y-auto lg:overflow-hidden p-2 md:p-4">
+      {/* Left side: Task Info */}
+      <div className="flex-1 min-w-0 lg:overflow-y-auto rounded-xl">
+        <TaskInfo />
+      </div>
+      
+      {/* Right side: Activity/Drive/Links */}
+      <div className="w-full lg:w-[420px] shrink-0 lg:overflow-y-auto rounded-xl bg-gray-50/50 flex flex-col">
+        <SidePanel />
+      </div>
     </div>
   );
 }

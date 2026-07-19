@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { signIn } from 'next-auth/react';
 import StepAccountType from './components/StepAccountType';
 import StepCredentials from './components/StepCredentials';
 import StepCompanyInfo from './components/StepCompanyInfo';
@@ -85,9 +86,18 @@ export default function SignupPage() {
           <StepVerification 
             email={formData.email}
             onChangeEmail={() => setCurrentStep(2)}
-            onVerified={() => {
-              showToast('Verified', 'Account verified successfully', 'success');
-              router.push('/login');
+            onVerified={async () => {
+              showToast('Verified', 'Account verified successfully. Logging in...', 'success');
+              const res = await signIn('credentials', {
+                redirect: false,
+                email: formData.email,
+                password: formData.password,
+              });
+              if (res?.ok) {
+                router.push('/dashboard');
+              } else {
+                router.push('/login');
+              }
             }}
           />
         )}

@@ -56,7 +56,7 @@ export const POST = async (req) => {
           [taskId, uploaderId, 'file_upload', activityMessage]
         );
 
-        const { createNotification } = await import('../../../../../util/notificationHelper');
+        const { createNotification } = await import('../../../../util/notificationHelper');
         await createNotification({
             type: 'task_update',
             content: `uploaded a file: ${file.name}`,

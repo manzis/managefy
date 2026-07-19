@@ -4,6 +4,7 @@ import { Plus, Filter, ArrowDownUp, Search, Calendar, MoreHorizontal, Loader2, T
 import { formatDistanceToNow } from 'date-fns';
 import ConfirmationModal from '../../../../../../components/ConfirmationModal';
 import Avatar from '../../../../../../components/ui/Avatar';
+import { parseLocalTime } from '../../../../../../util/parseLocalTime';
 
 const fetcher = (url) => fetch(url).then((res) => res.json());
 
@@ -20,10 +21,11 @@ export default function FilesPage({ projectDetails }) {
   const fileInputRef = useRef(null);
   const [isUploading, setIsUploading] = useState(false);
   const [fileToDelete, setFileToDelete] = useState(null);
+  const [searchQuery, setSearchQuery] = useState('');
   const filesApiUrl = `/api/projects/${projectDetails?.id}/files`;
 
   const { data: filesData, error: filesError } = useSWR(
-    projectDetails?.id ? filesApiUrl : null, 
+    projectDetails?.id ? filesApiUrl : null,
     fetcher
   );
 
@@ -80,12 +82,12 @@ export default function FilesPage({ projectDetails }) {
 
   return (
     <div className="w-full pb-10">
-      
+
       {/* Top Toolbar */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-8 gap-4">
         <div className="flex items-center gap-4 text-gray-500">
           <input type="file" multiple className="hidden" ref={fileInputRef} onChange={handleFileUpload} />
-          <button 
+          <button
             disabled={isUploading}
             onClick={() => fileInputRef.current?.click()}
             className="hover:text-gray-900 transition-colors disabled:opacity-50"
@@ -95,12 +97,14 @@ export default function FilesPage({ projectDetails }) {
           <button className="hover:text-gray-900 transition-colors"><Filter className="w-4 h-4" /></button>
           <button className="hover:text-gray-900 transition-colors"><ArrowDownUp className="w-4 h-4" /></button>
         </div>
-        
+
         <div className="relative w-full sm:w-64">
           <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
-          <input 
-            type="text" 
-            placeholder="Search" 
+          <input
+            type="text"
+            placeholder="Search"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
             className="w-full pl-9 pr-8 py-2 bg-white border border-gray-200 rounded-full text-sm outline-none focus:border-gray-300"
           />
           <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] text-gray-400 border border-gray-200 rounded px-1.5 py-0.5">/</span>
@@ -136,50 +140,52 @@ export default function FilesPage({ projectDetails }) {
                 </td>
               </tr>
             )}
-            {Array.isArray(filesData) && filesData.map((row) => (
-              <tr key={row.id} className="border-b border-gray-50 last:border-0 hover:bg-gray-50/50 transition-colors group">
-                <td className="py-4 px-4">
-                  <input type="checkbox" checked={row.checked || false} readOnly className="w-4 h-4 rounded border-gray-300 text-black focus:ring-black accent-black" />
-                </td>
-                <td className="py-4">
-                  <div className="flex items-center gap-3">
-                    <div className="w-8 h-8 rounded-lg bg-gray-100/50 flex items-center justify-center text-gray-400 border border-gray-100 flex-shrink-0">
-                       {row.icon === 'pdf' ? (
-                           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
-                       ) : row.icon === 'jpg' || row.icon === 'png' ? (
-                           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
-                       ) : (
-                           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path></svg>
-                       )}
+            {Array.isArray(filesData) && filesData
+              .filter(row => row.name?.toLowerCase().includes(searchQuery.toLowerCase()) || row.uploaderName?.toLowerCase().includes(searchQuery.toLowerCase()))
+              .map((row) => (
+                <tr key={row.id} className="border-b border-gray-50 last:border-0 hover:bg-gray-50/50 transition-colors group">
+                  <td className="py-4 px-4">
+                    <input type="checkbox" checked={row.checked || false} readOnly className="w-4 h-4 rounded border-gray-300 text-black focus:ring-black accent-black" />
+                  </td>
+                  <td className="py-4">
+                    <div className="flex items-center gap-3">
+                      <div className="w-8 h-8 rounded-lg bg-gray-100/50 flex items-center justify-center text-gray-400 border border-gray-100 flex-shrink-0">
+                        {row.icon === 'pdf' ? (
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+                        ) : row.icon === 'jpg' || row.icon === 'png' ? (
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+                        ) : (
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path></svg>
+                        )}
+                      </div>
+                      <a href={row.url} target="_blank" rel="noopener noreferrer" className="text-[13px] font-medium text-gray-900 hover:underline truncate max-w-[200px]" title={row.name}>{row.name}</a>
                     </div>
-                    <a href={row.url} target="_blank" rel="noopener noreferrer" className="text-[13px] font-medium text-gray-900 hover:underline truncate max-w-[200px]" title={row.name}>{row.name}</a>
-                  </div>
-                </td>
-                <td className="py-4">
-                  <div className="flex items-center gap-3">
-                    <div className="w-6 h-6 rounded-full overflow-hidden shrink-0">
-                      <Avatar src={row.avatar?.startsWith('http') ? row.avatar : row.avatar ? `/${row.avatar}` : null} name={row.uploader} />
+                  </td>
+                  <td className="py-4">
+                    <div className="flex items-center gap-3">
+                      <div className="w-6 h-6 rounded-full overflow-hidden shrink-0">
+                        <Avatar src={row.avatar?.startsWith('http') ? row.avatar : row.avatar ? `/${row.avatar}` : null} name={row.uploader} />
+                      </div>
+                      <span className="text-[13px] font-medium text-gray-900">{row.uploader}</span>
                     </div>
-                    <span className="text-[13px] font-medium text-gray-900">{row.uploader}</span>
-                  </div>
-                </td>
-                <td className="py-4 text-[13px] text-gray-600 font-medium">{formatBytes(row.sizeBytes)}</td>
-                <td className="py-4">
-                  <div className="flex items-center gap-2 text-gray-600">
-                    <Calendar className="w-4 h-4 text-gray-400" />
-                    <span className="text-[13px] font-medium">{row.time ? formatDistanceToNow(new Date(row.time), { addSuffix: true }) : 'Unknown'}</span>
-                  </div>
-                </td>
-                <td className="py-4 text-right">
-                  <button 
-                    onClick={() => setFileToDelete(row)}
-                    className="p-1 hover:bg-red-50 rounded text-gray-400 hover:text-red-500 opacity-0 group-hover:opacity-100 transition-all"
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </button>
-                </td>
-              </tr>
-            ))}
+                  </td>
+                  <td className="py-4 text-[13px] text-gray-600 font-medium">{formatBytes(row.sizeBytes)}</td>
+                  <td className="py-4">
+                    <div className="flex items-center gap-2 text-gray-600">
+                      <Calendar className="w-4 h-4 text-gray-400" />
+                      <span className="text-[13px] font-medium">{row.time ? formatDistanceToNow(parseLocalTime(row.time), { addSuffix: true }) : 'Unknown'}</span>
+                    </div>
+                  </td>
+                  <td className="py-4 text-right">
+                    <button
+                      onClick={() => setFileToDelete(row)}
+                      className="p-1 hover:bg-red-50 rounded text-gray-400 hover:text-red-500 opacity-0 group-hover:opacity-100 transition-all"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </td>
+                </tr>
+              ))}
           </tbody>
         </table>
       </div>
@@ -199,7 +205,7 @@ export default function FilesPage({ projectDetails }) {
         </button>
       </div>
 
-      <ConfirmationModal 
+      <ConfirmationModal
         isOpen={!!fileToDelete}
         onClose={() => setFileToDelete(null)}
         onConfirm={handleDeleteFile}

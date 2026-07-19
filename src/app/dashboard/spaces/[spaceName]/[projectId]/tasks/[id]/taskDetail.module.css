@@ -559,20 +559,17 @@
 .dropdown-wrapper {
   position: relative;
   display: flex;
-  z-index: 9999;
 }
 
 .dropdown-wrapper-priority {
   position: relative;
   display: flex;
-  z-index: 9999;
 }
 
 
 .dropdown-wrapper-date {
   position: relative;
   display: flex;
-  z-index: 9999;
 }
 
 
@@ -3859,7 +3856,6 @@
 .dropdown-wrapper-assignee{
   width: 170.5px;
   display: flex;
-  z-index: 9999;
 }
 
 .description-wrapper {

@@ -20,15 +20,19 @@ export async function PATCH(req, { params }) {
       return NextResponse.json({ error: 'Invalid file ID' }, { status: 400 });
     }
 
-    const { newName } = await req.json();
+    const { newName, is_secure } = await req.json();
 
-    if (!newName || typeof newName !== 'string') {
-      return NextResponse.json({ error: 'New file name is required' }, { status: 400 });
+    const dataToUpdate = {};
+    if (newName !== undefined) dataToUpdate.file_name = newName;
+    if (is_secure !== undefined) dataToUpdate.is_secure = is_secure;
+
+    if (Object.keys(dataToUpdate).length === 0) {
+      return NextResponse.json({ error: 'No data provided to update' }, { status: 400 });
     }
 
     const updatedFile = await prisma.storage_files.update({
       where: { id: fileId },
-      data: { file_name: newName }
+      data: dataToUpdate
     });
 
     return NextResponse.json(updatedFile);

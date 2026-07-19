@@ -64,15 +64,19 @@ export async function PATCH(req, { params }) {
       return NextResponse.json({ error: 'Invalid folder ID' }, { status: 400 });
     }
 
-    const { newName } = await req.json();
+    const { newName, is_secure } = await req.json();
 
-    if (!newName || typeof newName !== 'string') {
-      return NextResponse.json({ error: 'New folder name is required' }, { status: 400 });
+    const dataToUpdate = {};
+    if (newName !== undefined) dataToUpdate.name = newName;
+    if (is_secure !== undefined) dataToUpdate.is_secure = is_secure;
+
+    if (Object.keys(dataToUpdate).length === 0) {
+      return NextResponse.json({ error: 'No data provided to update' }, { status: 400 });
     }
 
     const updatedFolder = await prisma.storage_folders.update({
       where: { id: folderId },
-      data: { name: newName }
+      data: dataToUpdate
     });
 
     return NextResponse.json(updatedFolder);

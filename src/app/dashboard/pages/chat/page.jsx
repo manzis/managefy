@@ -16,11 +16,22 @@ import {
     CornerUpLeft,
     CornerUpRight,
     X,
-    Paperclip,
-    Image as ImageIcon,
     Smile,
-    RefreshCw
+    RefreshCw,
+    Download,
+    Paperclip,
+    Image as ImageIcon
 } from 'lucide-react';
+import { useRef } from 'react';
+
+const formatBytes = (bytes, decimals = 2) => {
+    if (!+bytes) return '0 Bytes';
+    const k = 1024;
+    const dm = decimals < 0 ? 0 : decimals;
+    const sizes = ['Bytes', 'KB', 'MB', 'GB', 'TB', 'PB', 'EB', 'ZB', 'YB'];
+    const i = Math.floor(Math.log(bytes) / Math.log(k));
+    return `${parseFloat((bytes / Math.pow(k, i)).toFixed(dm))} ${sizes[i]}`;
+};
 import Image from 'next/image';
 
 const FOLDERS = [
@@ -47,8 +58,10 @@ export default function ChatInboxPage() {
     const [composeTo, setComposeTo] = useState('');
     const [composeSubject, setComposeSubject] = useState('');
     const [composeBody, setComposeBody] = useState('');
+    const [composeAttachments, setComposeAttachments] = useState([]);
     const [showContacts, setShowContacts] = useState(false);
     const [isSending, setIsSending] = useState(false);
+    const fileInputRef = useRef(null);
 
     // Fetch messages
     const fetchMessages = useCallback(async () => {
@@ -103,14 +116,17 @@ export default function ChatInboxPage() {
         if (!composeTo.trim() || !composeBody.trim()) return;
         setIsSending(true);
         try {
+            const formData = new FormData();
+            formData.append('toEmail', composeTo);
+            formData.append('subject', composeSubject);
+            formData.append('body', composeBody);
+            composeAttachments.forEach(file => {
+                formData.append('files', file);
+            });
+
             const res = await fetch('/api/messages', {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    toEmail: composeTo,
-                    subject: composeSubject,
-                    body: composeBody
-                })
+                body: formData
             });
 
             if (res.ok) {
@@ -118,6 +134,7 @@ export default function ChatInboxPage() {
                 setComposeTo('');
                 setComposeSubject('');
                 setComposeBody('');
+                setComposeAttachments([]);
                 // If we are in the 'sent' folder, refresh to show the new message
                 if (activeFolder === 'sent') {
                     fetchMessages();
@@ -136,8 +153,36 @@ export default function ChatInboxPage() {
         }
     };
 
-    const handleTrashMessage = async (id) => {
+    const handleReply = () => {
+        if (!selectedMessageData) return;
+        setIsComposing(true);
+        setComposeTo(selectedMessageData.senderEmail);
+        setComposeSubject(
+            selectedMessageData.subject?.startsWith('Re:') 
+                ? selectedMessageData.subject 
+                : `Re: ${selectedMessageData.subject || ''}`
+        );
+        setComposeBody('');
+        setComposeAttachments([]);
+    };
+
+    const handleTrashMessage = async (id, e) => {
+        if (e) e.stopPropagation();
+        
         try {
+            // If already in trash, delete permanently
+            if (activeFolder === 'trash') {
+                const res = await fetch(`/api/messages/${id}`, {
+                    method: 'DELETE'
+                });
+                if (res.ok) {
+                    setMessages(prev => prev.filter(m => m.id !== id));
+                    if (activeMessage === id) setActiveMessage(null);
+                }
+                return;
+            }
+
+            // Otherwise, move to trash
             const res = await fetch(`/api/messages/${id}`, {
                 method: 'PATCH',
                 headers: { 'Content-Type': 'application/json' },
@@ -179,8 +224,12 @@ export default function ChatInboxPage() {
                     onClick={() => {
                         setIsComposing(true);
                         setActiveMessage(null);
+                        setComposeTo('');
+                        setComposeSubject('');
+                        setComposeBody('');
+                        setComposeAttachments([]);
                     }}
-                    className="flex items-center justify-center gap-2 w-full bg-gray-100 hover:bg-gray-200 text-gray-900 rounded-[14px] py-3 mb-6 font-medium transition-colors"
+                    className="flex items-center justify-center gap-2 w-full bg-black hover:bg-gray-800 text-white rounded-[14px] py-3 mb-6 font-medium transition-colors"
                 >
                     <Edit className="w-4 h-4" />
                     Compose
@@ -251,7 +300,7 @@ export default function ChatInboxPage() {
                                         setActiveMessage(msg.id);
                                         setIsComposing(false);
                                     }}
-                                    className={`flex items-start gap-3 p-4 border-b border-gray-50 cursor-pointer transition-colors ${
+                                    className={`group flex items-start gap-3 p-4 border-b border-gray-50 cursor-pointer transition-colors relative ${
                                         isActive ? 'bg-white shadow-[0_0_15px_rgba(0,0,0,0.03)] relative z-10' : 'hover:bg-gray-50'
                                     } ${!msg.is_read && activeFolder === 'inbox' ? 'bg-blue-50/20' : ''}`}
                                 >
@@ -281,6 +330,17 @@ export default function ChatInboxPage() {
                                     {!msg.is_read && activeFolder === 'inbox' && (
                                         <div className="w-2 h-2 rounded-full bg-blue-500 flex-shrink-0 mt-2"></div>
                                     )}
+
+                                    {/* Hover Actions */}
+                                    <div className="absolute right-4 top-1/2 -translate-y-1/2 opacity-0 group-hover:opacity-100 transition-opacity bg-white/90 rounded-lg p-1 shadow-sm border border-gray-100 flex items-center gap-1 z-20">
+                                        <button 
+                                            onClick={(e) => handleTrashMessage(msg.id, e)}
+                                            className="p-1.5 hover:bg-red-50 text-gray-400 hover:text-red-500 rounded-md transition-colors"
+                                            title={activeFolder === 'trash' ? 'Delete Permanently' : 'Move to Trash'}
+                                        >
+                                            <Trash2 className="w-4 h-4" />
+                                        </button>
+                                    </div>
                                 </div>
                             );
                         })
@@ -357,27 +417,61 @@ export default function ChatInboxPage() {
                                 </div>
 
                                 {/* Editor Area */}
-                                <div className="flex-1 p-6">
+                                <div className="flex-1 p-6 flex flex-col">
                                     <textarea 
                                         value={composeBody}
                                         onChange={(e) => setComposeBody(e.target.value)}
                                         placeholder="Write your message here..."
-                                        className="w-full h-full resize-none bg-transparent text-gray-700 text-[15px] leading-relaxed outline-none placeholder:text-gray-300"
+                                        className="w-full flex-1 resize-none bg-transparent text-gray-700 text-[15px] leading-relaxed outline-none placeholder:text-gray-300"
                                     ></textarea>
+                                    
+                                    {/* Attachment Chips */}
+                                    {composeAttachments.length > 0 && (
+                                        <div className="flex flex-wrap gap-2 mt-4 pt-4 border-t border-gray-50">
+                                            {composeAttachments.map((file, idx) => (
+                                                <div key={idx} className="flex items-center gap-2 px-3 py-1.5 bg-gray-50 border border-gray-100 rounded-lg text-sm text-gray-700">
+                                                    <Paperclip className="w-3.5 h-3.5 text-gray-400" />
+                                                    <span className="max-w-[150px] truncate">{file.name}</span>
+                                                    <button 
+                                                        onClick={() => setComposeAttachments(prev => prev.filter((_, i) => i !== idx))}
+                                                        className="p-0.5 hover:bg-gray-200 rounded-md text-gray-500 transition-colors"
+                                                    >
+                                                        <X className="w-3.5 h-3.5" />
+                                                    </button>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    )}
                                 </div>
                             </div>
 
-                            {/* Compose Footer */}
+                                {/* Compose Footer */}
                             <div className="flex items-center justify-between px-6 py-4 border-t border-gray-100 bg-gray-50/50">
                                 <div className="flex items-center gap-2">
-                                    <button className="p-2 hover:bg-gray-200 rounded-lg text-gray-400 transition-colors" title="Attach File">
+                                    <input 
+                                        type="file" 
+                                        multiple 
+                                        className="hidden" 
+                                        ref={fileInputRef}
+                                        onChange={(e) => {
+                                            if (e.target.files) {
+                                                setComposeAttachments(prev => [...prev, ...Array.from(e.target.files)]);
+                                            }
+                                        }}
+                                    />
+                                    <button 
+                                        onClick={() => fileInputRef.current?.click()}
+                                        className="p-2 hover:bg-gray-200 rounded-lg text-gray-400 transition-colors" 
+                                        title="Attach File"
+                                    >
                                         <Paperclip className="w-4 h-4" />
                                     </button>
-                                    <button className="p-2 hover:bg-gray-200 rounded-lg text-gray-400 transition-colors" title="Insert Image">
+                                    <button 
+                                        onClick={() => fileInputRef.current?.click()}
+                                        className="p-2 hover:bg-gray-200 rounded-lg text-gray-400 transition-colors" 
+                                        title="Insert Image"
+                                    >
                                         <ImageIcon className="w-4 h-4" />
-                                    </button>
-                                    <button className="p-2 hover:bg-gray-200 rounded-lg text-gray-400 transition-colors" title="Insert Emoji">
-                                        <Smile className="w-4 h-4" />
                                     </button>
                                 </div>
                                 <div className="flex items-center gap-3">
@@ -422,7 +516,11 @@ export default function ChatInboxPage() {
                                 </div>
                             </div>
                             <div className="flex items-center gap-1">
-                                <button className="p-2 hover:bg-gray-100 rounded-lg text-gray-400 transition-colors" title="Reply">
+                                <button 
+                                    onClick={handleReply}
+                                    className="p-2 hover:bg-gray-100 rounded-lg text-gray-400 transition-colors" 
+                                    title="Reply"
+                                >
                                     <CornerUpLeft className="w-4 h-4" />
                                 </button>
                                 <button className="p-2 hover:bg-gray-100 rounded-lg text-gray-400 transition-colors" title="Forward">
@@ -443,9 +541,50 @@ export default function ChatInboxPage() {
 
                         {/* Message Body Box */}
                         <div className="bg-white rounded-[24px] border border-gray-100 p-8 lg:p-12 shadow-sm flex flex-col mb-8 min-h-[300px]">
-                            <div className="text-gray-700 text-[15px] leading-relaxed whitespace-pre-wrap">
+                            <div className="text-gray-700 text-[15px] leading-relaxed whitespace-pre-wrap flex-1">
                                 {selectedMessageData.content}
                             </div>
+                            
+                            {/* Received Attachments */}
+                            {selectedMessageData.attachments && selectedMessageData.attachments.length > 0 && (
+                                <div className="mt-8 pt-6 border-t border-gray-100">
+                                    <h4 className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-4">Attachments ({selectedMessageData.attachments.length})</h4>
+                                    <div className="flex flex-wrap gap-4">
+                                        {selectedMessageData.attachments.map((att, idx) => {
+                                            const isImage = att.type?.startsWith('image/');
+                                            return (
+                                                <a 
+                                                    key={idx} 
+                                                    href={att.url} 
+                                                    target="_blank" 
+                                                    rel="noopener noreferrer"
+                                                    className="group relative flex flex-col w-48 border border-gray-100 rounded-xl overflow-hidden hover:shadow-md transition-shadow bg-gray-50"
+                                                >
+                                                    {isImage ? (
+                                                        <div className="w-full h-32 relative bg-gray-100">
+                                                            <img src={att.url} alt={att.name} className="absolute inset-0 w-full h-full object-cover" />
+                                                        </div>
+                                                    ) : (
+                                                        <div className="w-full h-32 flex flex-col items-center justify-center bg-gray-100 text-gray-400 gap-2">
+                                                            <FileText className="w-8 h-8" />
+                                                            <span className="text-xs font-medium uppercase">{att.type?.split('/')[1] || 'FILE'}</span>
+                                                        </div>
+                                                    )}
+                                                    <div className="p-3 bg-white flex items-center justify-between">
+                                                        <div className="flex flex-col min-w-0">
+                                                            <span className="text-sm font-medium text-gray-900 truncate">{att.name}</span>
+                                                            <span className="text-xs text-gray-500">{formatBytes(att.size)}</span>
+                                                        </div>
+                                                        <div className="w-8 h-8 flex-shrink-0 flex items-center justify-center rounded-full bg-gray-50 text-gray-400 opacity-0 group-hover:opacity-100 transition-opacity">
+                                                            <Download className="w-4 h-4" />
+                                                        </div>
+                                                    </div>
+                                                </a>
+                                            );
+                                        })}
+                                    </div>
+                                </div>
+                            )}
                         </div>
 
                     </div>
@@ -459,7 +598,10 @@ export default function ChatInboxPage() {
                 {/* Sticky Action Footer */}
                 {!isComposing && selectedMessageData && (
                     <div className="absolute bottom-6 right-6 flex items-center gap-2 bg-white rounded-full p-1.5 shadow-md border border-gray-100">
-                        <button className="flex items-center gap-2 px-4 py-1.5 hover:bg-gray-50 rounded-full text-sm font-medium text-gray-600 transition-colors">
+                        <button 
+                            onClick={handleReply}
+                            className="flex items-center gap-2 px-4 py-1.5 hover:bg-gray-50 rounded-full text-sm font-medium text-gray-600 transition-colors"
+                        >
                             <CornerUpLeft className="w-4 h-4" />
                             Reply
                         </button>

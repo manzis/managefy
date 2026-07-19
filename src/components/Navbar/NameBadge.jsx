@@ -3,7 +3,7 @@ import FallbackAvatar from './FallbackAvatar';
 import { signOut } from 'next-auth/react';
 import { ActionMenu, ActionMenuGroup, ActionMenuItem, ActionMenuDivider } from '../ui/ActionMenu';
 
-export default function NameBadge() {
+export default function NameBadge({ collapsed = false }) {
   const [userData, setUserData] = useState({ name: '', avatar: '' });
 
   useEffect(() => {
@@ -36,13 +36,13 @@ export default function NameBadge() {
     : (userData.company_name || userData.name || 'User');
 
   return (
-    <div className="w-full">
+    <div className={collapsed ? "flex w-full justify-center" : "w-full"}>
       <ActionMenu
         align="left"
         className="w-full" // Make it full width of the parent (the 196px container)
         trigger={
-          <div className="flex w-full cursor-pointer items-center justify-between rounded-lg bg-transparent p-1 transition-colors hover:bg-[#f4f4f4]">
-            <div className="flex items-center gap-2 overflow-hidden">
+          <div className={`flex cursor-pointer items-center transition-colors hover:bg-[#f4f4f4] ${collapsed ? 'justify-center w-10 h-10 rounded-full' : 'w-full justify-between rounded-lg bg-transparent p-1'}`}>
+            {collapsed ? (
               <div className="flex h-[28px] w-[28px] shrink-0 items-center justify-center overflow-hidden rounded-full shadow-sm bg-[#00A86B]">
                 <FallbackAvatar
                   src={avatarPath}
@@ -50,20 +50,32 @@ export default function NameBadge() {
                   className="h-full w-full object-cover"
                 />
               </div>
-              <span className="truncate max-w-[90px] text-[15px] font-[500] tracking-tight text-[#1c1c1c]">
-                {displayName}
-              </span>
-              <span className="shrink-0 rounded-[4px] border border-[#1c1c1c]/10 px-1 py-[2px] text-[10px] font-medium uppercase tracking-wide text-[#1c1c1c]/70">
-                Hobby
-              </span>
-            </div>
-            
-            {/* Dropdown Chevron */}
-            <div className="flex shrink-0 items-center justify-center pl-1">
-              <svg className="h-4 w-4 text-[#1c1c1c]/50" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M8 9l4-4 4 4m0 6l-4 4-4-4" />
-              </svg>
-            </div>
+            ) : (
+              <>
+                <div className="flex items-center gap-2 overflow-hidden">
+                  <div className="flex h-[28px] w-[28px] shrink-0 items-center justify-center overflow-hidden rounded-full shadow-sm bg-[#00A86B]">
+                    <FallbackAvatar
+                      src={avatarPath}
+                      name={displayName}
+                      className="h-full w-full object-cover"
+                    />
+                  </div>
+                  <span className="truncate max-w-[90px] text-[15px] font-[500] tracking-tight text-[#1c1c1c]">
+                    {displayName}
+                  </span>
+                  <span className="shrink-0 rounded-[4px] border border-[#1c1c1c]/10 px-1 py-[2px] text-[10px] font-medium uppercase tracking-wide text-[#1c1c1c]/70">
+                    Hobby
+                  </span>
+                </div>
+                
+                {/* Dropdown Chevron */}
+                <div className="flex shrink-0 items-center justify-center pl-1">
+                  <svg className="h-4 w-4 text-[#1c1c1c]/50" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M8 9l4-4 4 4m0 6l-4 4-4-4" />
+                  </svg>
+                </div>
+              </>
+            )}
           </div>
         }
       >

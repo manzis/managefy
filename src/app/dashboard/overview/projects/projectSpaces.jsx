@@ -4,7 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import styles from './project.module.css';
 
-export default function Component() {
+export default function Component({ searchQuery = '' }) {
     const router = useRouter();
 
 
@@ -39,13 +39,23 @@ export default function Component() {
         }
     }
 
+    const filteredSpaces = spaces.map(space => {
+        if (!searchQuery) return space;
+        return {
+            ...space,
+            projects: space.projects?.filter(p => 
+                p.projectName?.toLowerCase().includes(searchQuery.toLowerCase())
+            )
+        };
+    }).filter(space => !searchQuery || space.projects?.length > 0 || space.label?.toLowerCase().includes(searchQuery.toLowerCase()));
+
     return (
         <div className={styles["frame-7"]}>
-            {spaces.length === 0 ? (
+            {filteredSpaces.length === 0 ? (
                 <div className={styles["no-data"]}>No spaces or projects found.</div>
             ) : (
 
-                spaces.map((space) => (
+                filteredSpaces.map((space) => (
                     <div key={space.id} className={styles["frame-4e"]}>
                         <div className={styles["frame-4f"]}>
                             <div className={styles["icon-text-50"]}>

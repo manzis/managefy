@@ -28,7 +28,7 @@ export default function TopNav({ toggleNavbar, isCollapsed }) {
 
   return (
     <>
-      <header className="flex h-16 w-full shrink-0 items-center justify-between px-8 py-6 bg-white/50 backdrop-blur-sm sticky top-0 z-10 border-b border-gray-100/50">
+      <header className="flex h-16 w-full shrink-0 items-center justify-between px-8 py-6 bg-white sticky top-0 z-50 border-b border-gray-100/50">
         
         {/* Left Side: Navigation & Breadcrumb */}
         <div className="flex flex-1 items-center gap-4 text-sm font-medium text-gray-500 overflow-hidden">
@@ -95,16 +95,23 @@ export default function TopNav({ toggleNavbar, isCollapsed }) {
           >
             <ActionMenuGroup title="Shortcuts">
               {isAdmin && (
-                <>
-                  <ActionMenuItem 
-                    icon={<svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 13h6m-3-3v6m5 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>}
-                    label="New Invoice" 
-                  />
-                  <ActionMenuItem 
-                    icon={<svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" /></svg>}
-                    label="Add Client" 
-                  />
-                </>
+                <ActionMenuItem 
+                  icon={<svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" /></svg>}
+                  label="New Task" 
+                  onClick={() => openDialog('task')}
+                />
+              )}
+              {isAdmin && (
+                <ActionMenuItem 
+                  icon={<svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" /></svg>}
+                  label="New Client" 
+                />
+              )}
+              {isAdmin && (
+                <ActionMenuItem 
+                  icon={<svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>}
+                  label="New Target" 
+                />
               )}
               <ActionMenuItem 
                 icon={<svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" /></svg>}
@@ -116,14 +123,14 @@ export default function TopNav({ toggleNavbar, isCollapsed }) {
             <ActionMenuDivider />
 
             {isAdmin && (
-              <ActionMenuGroup title="Database Tools">
+              <ActionMenuGroup title="Reports & Data">
                 <ActionMenuItem 
-                  icon={<svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg>}
-                  label="Export Invoices (JSON)" 
+                  icon={<svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>}
+                  label="Export Weekly Data (PDF)" 
                 />
                 <ActionMenuItem 
-                  icon={<svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M3 13h2l2 3 2-6 1 3h3" /></svg>}
-                  label="System Diagnostics" 
+                  icon={<svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>}
+                  label="Export Task Records (PDF)" 
                 />
                 <ActionMenuItem 
                   icon={<svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg>}

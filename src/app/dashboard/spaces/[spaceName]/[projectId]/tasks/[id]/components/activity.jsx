@@ -257,7 +257,7 @@ export default function Activity({ onMentionCountChange }) {
   }, [activityData, prevDataLength]);
 
   return (
-    <div className={`flex flex-col flex-1 h-full min-h-0 w-full bg-white relative ${styles['frame-125'] || ''}`}>
+    <div className={`flex flex-col flex-1 h-full min-h-0 !w-full !max-w-full overflow-x-hidden bg-white relative ${styles['frame-125'] || ''}`}>
       
       {/* Search Bar */}
       <div className="shrink-0 w-full px-4 py-2 bg-white border-b border-gray-100 flex items-center gap-2 relative z-10 shadow-sm">
@@ -502,7 +502,7 @@ export default function Activity({ onMentionCountChange }) {
         </AnimatePresence>
       </motion.div>
 
-      <div className="shrink-0 w-full pt-2 pb-2 bg-white sticky bottom-0 z-10 border-t border-gray-50">
+      <div className="shrink-0 w-full p-4 bg-white sticky bottom-0 z-10 border-t border-gray-100">
         <CommentInput onCommentPosted={refreshData} />
       </div>
     </div>

@@ -54,7 +54,7 @@ export default function ProjectContainer({ projectDetails }) {
   };
 
   return (
-    <div className="flex flex-col w-full min-h-screen bg-[#FAFAFA]">
+    <div className="flex flex-col w-full h-full bg-[#FAFAFA]">
       <ProjectDetailsNav activeTab={activeTab} onTabChange={handleTabChange} />
       <div className="flex-1 w-full px-8 py-8 overflow-y-auto">
         {renderTab()}

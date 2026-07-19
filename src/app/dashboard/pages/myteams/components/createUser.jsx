@@ -150,11 +150,17 @@ export default function CreateUserForm({ onClose }) {
             newErrors.position = "Position is required";
         }
     
+        if (!formData.phone || !formData.phone.trim()) {
+            newErrors.phone = "Phone number is required";
+        } else if (!/^\d{10}$/.test(formData.phone)) {
+            newErrors.phone = "Phone number must be exactly 10 digits";
+        }
+
         // ✅ Password validation
         if (!formData.password || !formData.password.trim()) {
             newErrors.password = "Password is required";
-        } else if (formData.password.length < 6) {
-            newErrors.password = "Password must be at least 6 characters";
+        } else if (formData.password.length < 8) {
+            newErrors.password = "Password must be at least 8 characters";
         } else if (!/[A-Z]/.test(formData.password)) {
             newErrors.password = "Password must include at least one uppercase letter";
         } else if (!/[a-z]/.test(formData.password)) {
@@ -196,7 +202,7 @@ export default function CreateUserForm({ onClose }) {
         data.append("role", selectedRole);
         data.append("department", formData.department); // legacy
         if (formData.department_id) data.append("department_id", formData.department_id);
-        data.append("phone", formData.phone);
+        data.append("phone", `+977 ${formData.phone}`);
         data.append("date", formData.date);
         data.append("password", formData.password);
 
@@ -443,16 +449,17 @@ export default function CreateUserForm({ onClose }) {
                             {/* Phone */}
                             <div className="flex-1">
                                 <label className="mb-1.5 block text-[13px] font-medium text-[#1c1c1c]/70">Phone no</label>
-                                <div className="active-input flex h-9 w-full items-center overflow-hidden">
+                                <div className={`active-input flex h-9 w-full items-center overflow-hidden rounded-[6px] border ${errors.phone ? 'border-red-500' : 'border-[#1c1c1c]/10'}`}>
                                     <div className="flex h-full items-center border-r border-[#1c1c1c]/10 bg-[#fbfbfb] px-3 text-[13px] text-[#1c1c1c]/50">+977</div>
                                     <input
                                         type="number"
-                                        placeholder="Phone Number"
+                                        placeholder="10 digit number"
                                         className="h-full flex-1 bg-transparent px-3 text-[13px] text-[#1c1c1c] outline-none"
                                         value={formData.phone}
                                         onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                                     />
                                 </div>
+                                {errors.phone && <p className="mt-1 text-[11px] text-red-500">{errors.phone}</p>}
                             </div>
 
                             {/* Date */}

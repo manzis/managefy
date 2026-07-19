@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useRef } from 'react';
 import { useSession } from 'next-auth/react';
+import { mutate } from 'swr';
 import styles from '../../taskDetail.module.css';
 import useTaskStore from '../../../../../../../../../store/useTaskStore';
 import { formatTimeAgo } from '../../../../../../../../../../util/FormatTime';
@@ -86,6 +87,12 @@ export default function TaskAssignee() {
         setSelectedAssignees((prev) => prev.filter((u) => u.id !== user.id));
       } else {
         setSelectedAssignees((prev) => [...prev, user]);
+      }
+
+      // Revalidate task and project activity caches
+      mutate(`/api/tasks/activityAndComments/${task.id}`);
+      if (task?.project_id) {
+        mutate(`/api/projects/${task.project_id}/activities`);
       }
     } catch (err) {
       console.error(err);

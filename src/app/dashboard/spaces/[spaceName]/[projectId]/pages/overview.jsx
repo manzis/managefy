@@ -1,15 +1,11 @@
-import { useState, useRef } from 'react';
+import { useState, useRef, useMemo } from 'react';
 import useSWR, { mutate } from 'swr';
-import { Download, Upload, Loader2, Trash2, FileText, CheckCircle2 } from 'lucide-react';
-import { formatDistanceToNow } from 'date-fns';
+import { Download, Loader2, Trash2 } from 'lucide-react';
+import { formatDistanceToNow, format, startOfWeek, addDays, isSameDay, parseISO, differenceInDays, differenceInHours } from 'date-fns';
 import ConfirmationModal from '../../../../../../components/ConfirmationModal';
 import Avatar from '../../../../../../components/ui/Avatar';
-
-const timelineData = [
-  { id: 1, text: "You have a bug that needs to be fixed.", time: "Just now", user: "/avatar/user1.png" },
-  { id: 2, text: "Released a new version", time: "59 minutes ago", user: "/avatar/user2.png" },
-  { id: 3, text: "Submitted a bug", time: "12 hours ago", user: "/avatar/user3.png" },
-];
+import { useSession } from 'next-auth/react';
+import { parseLocalTime } from '../../../../../../util/parseLocalTime';
 
 const fetcher = (url) => fetch(url).then((res) => res.json());
 
@@ -22,24 +18,117 @@ const formatBytes = (bytes, decimals = 2) => {
   return `${parseFloat((bytes / Math.pow(k, i)).toFixed(dm))} ${sizes[i]}`;
 };
 
-const spendings = [
-  { id: 1, manager: "ByeWind", avatar: "/avatar/user1.png", date: "Jun 24, 2026", amount: "$942.00", status: "In Progress", statusColor: "text-purple-500", dotColor: "bg-purple-500" },
-  { id: 2, manager: "Natali Craig", avatar: "/avatar/user2.png", date: "Mar 10, 2026", amount: "$881.00", status: "Complete", statusColor: "text-green-500", dotColor: "bg-green-500" },
-  { id: 3, manager: "Drew Cano", avatar: "/avatar/user3.png", date: "Nov 10, 2026", amount: "$409.00", status: "Pending", statusColor: "text-blue-500", dotColor: "bg-blue-500" },
-];
-
 export default function OverviewPage({ projectDetails }) {
+  const { data: session } = useSession();
+  const isEmployee = session?.user?.role === 'employee';
   const fileInputRef = useRef(null);
   const [isUploading, setIsUploading] = useState(false);
   const [fileToDelete, setFileToDelete] = useState(null);
-  const filesApiUrl = `/api/projects/${projectDetails?.id}/files`;
+  const [selectedDate, setSelectedDate] = useState(new Date());
 
-  const { data: filesData, error: filesError } = useSWR(
-    projectDetails?.id ? filesApiUrl : null, 
-    fetcher
-  );
+  const filesApiUrl = `/api/projects/${projectDetails?.id}/files`;
+  const activitiesApiUrl = `/api/projects/${projectDetails?.id}/activities`;
+  const budgetApiUrl = `/api/projects/${projectDetails?.id}/budget`;
+
+  const { data: filesData, error: filesError } = useSWR(projectDetails?.id ? filesApiUrl : null, fetcher);
+  const { data: activitiesData } = useSWR(projectDetails?.id ? activitiesApiUrl : null, fetcher);
+  const { data: budgetData } = useSWR(projectDetails?.id && !isEmployee ? budgetApiUrl : null, fetcher);
 
   const latestFiles = Array.isArray(filesData) ? filesData.slice(0, 5) : [];
+
+  // Filter activities based on selectedDate and take the top 3
+  const filteredActivities = useMemo(() => {
+    if (!Array.isArray(activitiesData)) return [];
+    const filtered = activitiesData.filter(act => isSameDay(parseLocalTime(act.time), selectedDate));
+    return filtered.slice(0, 3);
+  }, [activitiesData, selectedDate]);
+
+  // Calculate project due date based on tasks
+  const maxDueDate = useMemo(() => {
+    if (!projectDetails?.tasks || projectDetails.tasks.length === 0) return null;
+    const dates = projectDetails.tasks
+      .map(t => t.end_date ? parseLocalTime(t.end_date) : null)
+      .filter(d => d !== null);
+    if (dates.length === 0) return null;
+    return new Date(Math.max(...dates));
+  }, [projectDetails]);
+
+  // Compute spendings data dynamically
+  const spendingsData = useMemo(() => {
+    if (!projectDetails?.tasks) return [];
+    
+    return projectDetails.tasks.map(task => {
+      // Find main assignee
+      const assignee = task.task_assignees?.[0];
+      const managerName = assignee?.users?.name || 'Unassigned';
+      const avatar = assignee?.users?.avatar || '/avatar/default-avatar.png';
+      
+      // Compute Time Spent
+      let timeSpent = '0h';
+      if (assignee?.assigned_on) {
+        const start = parseLocalTime(assignee.assigned_on);
+        const end = task.status === 'Completed' ? (task.updated_at ? parseLocalTime(task.updated_at) : new Date()) : new Date();
+        const days = differenceInDays(end, start);
+        const hours = differenceInHours(end, start) % 24;
+        if (days > 0) {
+          timeSpent = `${days}d ${hours}h`;
+        } else if (hours > 0) {
+          timeSpent = `${hours}h`;
+        }
+      }
+
+      // Compute task budget sum
+      let budgetAmount = 'Unknown';
+      if (task.task_budgets && task.task_budgets.length > 0 && !isEmployee) {
+        const sum = task.task_budgets.reduce((acc, curr) => acc + curr.amount, 0);
+        budgetAmount = `$${sum.toLocaleString()}`;
+      } else if (task.task_budgets && task.task_budgets.length === 0 && !isEmployee) {
+        budgetAmount = 'Unknown';
+      }
+
+      // Determine Status color
+      const statusText = task.status || 'Pending';
+      let statusColor = "text-blue-500";
+      let dotColor = "bg-blue-500";
+      if (statusText === 'In Progress') {
+        statusColor = "text-purple-500";
+        dotColor = "bg-purple-500";
+      } else if (statusText === 'Completed') {
+        statusColor = "text-green-500";
+        dotColor = "bg-green-500";
+      } else if (statusText === 'To Do' || statusText === 'Pending') {
+        statusColor = "text-gray-500";
+        dotColor = "bg-gray-500";
+      }
+
+      return {
+        id: task.id,
+        taskName: task.name,
+        manager: managerName,
+        avatar: avatar,
+        date: task.updated_at ? format(parseLocalTime(task.updated_at), 'MMM dd, yyyy') : 'No Date',
+        amount: budgetAmount,
+        time: timeSpent,
+        status: statusText,
+        statusColor,
+        dotColor
+      };
+    });
+  }, [projectDetails, isEmployee]);
+
+  // Compute unique task assignees for the project
+  const projectAssignees = useMemo(() => {
+    if (!projectDetails?.tasks) return [];
+    const uniqueUsers = new Map();
+    projectDetails.tasks.forEach(task => {
+      task.task_assignees?.forEach(assignee => {
+        if (assignee.users && !uniqueUsers.has(assignee.users.name)) {
+          uniqueUsers.set(assignee.users.name, assignee.users);
+        }
+      });
+    });
+    return Array.from(uniqueUsers.values());
+  }, [projectDetails]);
 
   const handleFileUpload = async (e) => {
     const files = e.target.files;
@@ -143,25 +232,35 @@ export default function OverviewPage({ projectDetails }) {
 
           <div className="flex flex-col gap-3 min-w-[120px]">
             <span className="text-[13px] font-medium text-gray-500">Due Date</span>
-            <span className="text-xl font-bold text-gray-900">29 Jan, 2026</span>
+            <span className="text-xl font-bold text-gray-900">
+              {maxDueDate ? format(maxDueDate, 'dd MMM, yyyy') : 'No Due Date'}
+            </span>
           </div>
 
           <div className="w-px h-12 bg-gray-100 hidden md:block"></div>
 
           <div className="flex flex-col gap-3 min-w-[160px]">
-            <span className="text-[13px] font-medium text-gray-500">Budget Spent</span>
+            <span className="text-[13px] font-medium text-gray-500">Budgets</span>
             <div className="flex items-center justify-between gap-4">
-              <span className="text-xl font-bold text-gray-900">$15,000</span>
+              <span className="text-xl font-bold text-gray-900">
+                {isEmployee ? 'Unknown' : budgetData?.amount ? `$${budgetData.amount.toLocaleString()}` : 'Undefined'}
+              </span>
               <div className="flex -space-x-2">
-                <div className="w-8 h-8 rounded-full bg-blue-100 border-2 border-white flex items-center justify-center overflow-hidden">
-                    <Avatar src="/avatar/user1.png" name="User 1" />
-                </div>
-                <div className="w-8 h-8 rounded-full bg-orange-100 border-2 border-white flex items-center justify-center overflow-hidden">
-                    <Avatar src="/avatar/user2.png" name="User 2" />
-                </div>
-                <div className="w-8 h-8 rounded-full bg-gray-100 border-2 border-white flex items-center justify-center text-xs font-semibold text-gray-600">
-                  +3
-                </div>
+                {projectAssignees.slice(0, 3).map((user, idx) => (
+                  <div key={idx} className="w-8 h-8 rounded-full bg-blue-50 border-2 border-white flex items-center justify-center overflow-hidden">
+                      <Avatar src={user.avatar || '/avatar/default-avatar.png'} name={user.name || 'User'} />
+                  </div>
+                ))}
+                {projectAssignees.length > 3 && (
+                  <div className="w-8 h-8 rounded-full bg-gray-100 border-2 border-white flex items-center justify-center text-xs font-semibold text-gray-600 z-10">
+                    +{projectAssignees.length - 3}
+                  </div>
+                )}
+                {projectAssignees.length === 0 && (
+                  <div className="w-8 h-8 rounded-full bg-gray-100 border-2 border-white flex items-center justify-center overflow-hidden">
+                      <Avatar src="/avatar/default-avatar.png" name="Unknown" />
+                  </div>
+                )}
               </div>
             </div>
           </div>
@@ -172,46 +271,54 @@ export default function OverviewPage({ projectDetails }) {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         
         {/* Timeline */}
-        <div className="bg-[#FAFAFA] rounded-[24px] p-6 lg:p-8 flex flex-col border border-gray-100">
+        <div className="bg-white rounded-[24px] p-6 lg:p-8 flex flex-col border border-gray-100">
           <h3 className="text-sm font-bold text-gray-900 mb-6">What's on the road?</h3>
           
           {/* Calendar Strip */}
-          <div className="flex justify-between items-center mb-8 px-2">
-            {['SU\n22', 'Mo\n23', 'Tu\n24', 'We\n25', 'Th\n26', 'Fr\n27', 'Sa\n28'].map((day, idx) => {
-              const [d, n] = day.split('\n');
-              const isActive = d === 'Mo';
+          <div className="flex overflow-x-auto justify-between items-center mb-8 px-2 pb-2 gap-2 scrollbar-hide">
+            {Array.from({ length: 7 }).map((_, idx) => {
+              const d = addDays(startOfWeek(new Date(), { weekStartsOn: 1 }), idx);
+              const isActive = isSameDay(d, selectedDate);
               return (
-                <div key={idx} className={`flex flex-col items-center justify-center w-10 h-12 rounded-xl ${isActive ? 'bg-black text-white' : 'text-gray-400'}`}>
-                  <span className={`text-[11px] ${isActive ? 'font-medium' : ''}`}>{d}</span>
-                  <span className={`text-sm font-bold ${isActive ? 'text-white' : 'text-gray-900'}`}>{n}</span>
-                </div>
+                <button 
+                  key={idx} 
+                  onClick={() => setSelectedDate(d)}
+                  className={`flex flex-col items-center justify-center w-10 h-12 rounded-xl flex-shrink-0 transition-colors ${isActive ? 'bg-black text-white' : 'text-gray-400 hover:bg-gray-50'}`}
+                >
+                  <span className={`text-[11px] ${isActive ? 'font-medium' : ''}`}>{format(d, 'EE')}</span>
+                  <span className={`text-sm font-bold ${isActive ? 'text-white' : 'text-gray-900'}`}>{format(d, 'd')}</span>
+                </button>
               );
             })}
           </div>
 
           {/* Timeline List */}
-          <div className="flex flex-col relative pl-4">
+          <div className="flex flex-col relative pl-4 flex-1">
             <div className="absolute left-[27px] top-4 bottom-4 w-px bg-gray-200"></div>
-            {timelineData.map((item, idx) => (
-              <div key={item.id} className="flex gap-4 relative mb-6 last:mb-0">
-                <div className="relative z-10 w-8 h-8 rounded-full bg-white border border-gray-100 flex items-center justify-center flex-shrink-0 overflow-hidden">
-                   {item.icon ? (
-                      <div className="w-5 h-5 rounded-full bg-blue-400"></div>
-                   ) : (
-                      <Avatar src={item.user} name="User" />
-                   )}
-                </div>
-                <div className="flex flex-col pt-1">
-                  <span className="text-[13px] font-semibold text-gray-900">{item.text}</span>
-                  <span className="text-[12px] text-gray-400">{item.time}</span>
-                </div>
+            {filteredActivities.length === 0 ? (
+              <div className="flex items-center justify-center h-full text-[13px] text-gray-400">
+                No updates for {format(selectedDate, 'MMM d')}.
               </div>
-            ))}
+            ) : (
+              filteredActivities.map((item) => (
+                <div key={item.id} className="flex gap-4 relative mb-6 last:mb-0">
+                  <div className="relative z-10 w-8 h-8 rounded-full bg-white border border-gray-100 flex items-center justify-center flex-shrink-0 overflow-hidden">
+                     <Avatar src={item.avatar} name={item.user} />
+                  </div>
+                  <div className="flex flex-col pt-1 w-full overflow-hidden">
+                    <span className="text-[13px] font-semibold text-gray-900 truncate" title={item.message}>{item.message}</span>
+                    <span className="text-[12px] text-gray-400">
+                      {formatDistanceToNow(parseLocalTime(item.time), { addSuffix: true })} by {item.user}
+                    </span>
+                  </div>
+                </div>
+              ))
+            )}
           </div>
         </div>
 
         {/* Latest Files */}
-        <div className="bg-[#FAFAFA] rounded-[24px] p-6 lg:p-8 flex flex-col border border-gray-100">
+        <div className="bg-white rounded-[24px] p-6 lg:p-8 flex flex-col border border-gray-100">
           <h3 className="text-sm font-bold text-gray-900 mb-6">Latest Files</h3>
           
           <div className="flex flex-col gap-4 flex-1">
@@ -232,7 +339,7 @@ export default function OverviewPage({ projectDetails }) {
                 <div className="flex flex-col flex-1 min-w-0">
                   <span className="text-[13px] font-semibold text-gray-900 truncate" title={file.name}>{file.name}</span>
                   <span className="text-[11px] text-gray-400 truncate">
-                    {formatBytes(file.sizeBytes)} / {file.time ? formatDistanceToNow(new Date(file.time), { addSuffix: true }) : 'Unknown'} / {file.uploader}
+                    {formatBytes(file.sizeBytes)} / {file.time ? formatDistanceToNow(parseLocalTime(file.time), { addSuffix: true }) : 'Unknown'} / {file.uploader}
                   </span>
                 </div>
                 <div className="flex items-center gap-1">
@@ -278,7 +385,7 @@ export default function OverviewPage({ projectDetails }) {
       </div>
 
       {/* Spendings Table */}
-      <div className="bg-[#FAFAFA] rounded-[24px] p-6 lg:p-8 flex flex-col border border-gray-100">
+      <div className="bg-white rounded-[24px] p-6 lg:p-8 flex flex-col border border-gray-100">
         <h3 className="text-sm font-bold text-gray-900 mb-6">Project Spendings</h3>
         
         <div className="w-full overflow-x-auto">
@@ -287,23 +394,31 @@ export default function OverviewPage({ projectDetails }) {
               <tr className="border-b border-gray-200">
                 <th className="pb-3 text-[12px] font-semibold text-gray-400 px-2">Manager</th>
                 <th className="pb-3 text-[12px] font-semibold text-gray-400 px-2">Date</th>
-                <th className="pb-3 text-[12px] font-semibold text-gray-400 px-2">Amount</th>
+                <th className="pb-3 text-[12px] font-semibold text-gray-400 px-2">Time / Amount</th>
                 <th className="pb-3 text-[12px] font-semibold text-gray-400 px-2">Status</th>
               </tr>
             </thead>
             <tbody>
-              {spendings.map((row) => (
+              {spendingsData.map((row) => (
                 <tr key={row.id} className="border-b border-gray-50 last:border-0 hover:bg-gray-50/50 transition-colors">
                   <td className="py-4 px-2">
-                    <div className="flex items-center gap-3">
-                      <div className="w-8 h-8 rounded-full bg-gray-200 overflow-hidden flex-shrink-0">
-                         <Avatar src={row.avatar} name={row.manager} />
+                    <div className="flex flex-col gap-2">
+                      <span className="text-[13px] font-semibold text-gray-900 line-clamp-1" title={row.taskName}>{row.taskName}</span>
+                      <div className="flex items-center gap-2">
+                        <div className="w-5 h-5 rounded-full bg-gray-200 overflow-hidden flex-shrink-0">
+                           <Avatar src={row.avatar} name={row.manager} />
+                        </div>
+                        <span className="text-[11px] font-medium text-gray-500">{row.manager}</span>
                       </div>
-                      <span className="text-[13px] font-medium text-gray-900">{row.manager}</span>
                     </div>
                   </td>
                   <td className="py-4 px-2 text-[13px] text-gray-600 font-medium">{row.date}</td>
-                  <td className="py-4 px-2 text-[13px] font-semibold text-gray-900">{row.amount}</td>
+                  <td className="py-4 px-2">
+                    <div className="flex flex-col">
+                      <span className="text-[13px] font-semibold text-gray-900">{row.amount}</span>
+                      <span className="text-[11px] text-gray-400">{row.time}</span>
+                    </div>
+                  </td>
                   <td className="py-4 px-2">
                     <div className="flex items-center gap-2">
                       <div className={`w-1.5 h-1.5 rounded-full ${row.dotColor}`}></div>
@@ -312,6 +427,13 @@ export default function OverviewPage({ projectDetails }) {
                   </td>
                 </tr>
               ))}
+              {spendingsData.length === 0 && (
+                <tr>
+                  <td colSpan="4" className="py-8 text-center text-[13px] text-gray-400">
+                    No tasks found in this project.
+                  </td>
+                </tr>
+              )}
             </tbody>
           </table>
         </div>

@@ -132,11 +132,11 @@ export default function TaskComment({ onCommentPosted }) {
   });
 
   return (
-    <div className="relative flex flex-col w-[calc(100%-2rem)] mx-4 mb-4 border border-gray-200 rounded-xl bg-white p-3 gap-3 shrink-0">
+    <div className="relative flex flex-col w-full gap-2 shrink-0">
       
       {/* File Preview Area */}
       {file && (
-        <div className="flex items-center gap-3 p-2 bg-gray-50 rounded-lg max-w-fit pr-4 relative">
+        <div className="flex items-center gap-3 p-2 bg-gray-50 border border-gray-200 rounded-2xl max-w-fit pr-4 relative ml-2">
           <button 
             onClick={clearFile}
             className="absolute -top-2 -right-2 bg-gray-400 text-white rounded-full p-1 hover:bg-gray-600 z-10"
@@ -145,9 +145,9 @@ export default function TaskComment({ onCommentPosted }) {
           </button>
           
           {filePreview ? (
-            <img src={filePreview} alt="Preview" className="h-12 w-12 object-cover rounded-md border border-gray-200" />
+            <img src={filePreview} alt="Preview" className="h-12 w-12 object-cover rounded-xl border border-gray-200" />
           ) : (
-            <div className="h-12 w-12 flex items-center justify-center bg-gray-200 rounded-md">
+            <div className="h-12 w-12 flex items-center justify-center bg-gray-200 rounded-xl">
               <svg className="w-6 h-6 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" /></svg>
             </div>
           )}
@@ -160,7 +160,7 @@ export default function TaskComment({ onCommentPosted }) {
 
       {/* Mentions Dropdown */}
       {showMentions && filteredUsers.length > 0 && (
-        <div className="absolute bottom-[60px] left-3 bg-white border border-gray-100 shadow-lg rounded-lg w-64 max-h-48 overflow-y-auto z-50">
+        <div className="absolute bottom-full mb-2 left-2 bg-white border border-gray-100 shadow-lg rounded-2xl w-64 max-h-48 overflow-y-auto z-50">
           {filteredUsers.map(user => (
             <button
               key={user.id}
@@ -177,11 +177,11 @@ export default function TaskComment({ onCommentPosted }) {
         </div>
       )}
 
-      {/* Input Area */}
-      <div className="flex items-center gap-2 relative">
+      {/* Pill-Shaped Input Area */}
+      <div className="flex items-center gap-2 relative bg-white border border-gray-200 rounded-full p-1.5 pl-2">
         <button 
           onClick={() => fileInputRef.current?.click()}
-          className="p-2 hover:bg-gray-100 rounded-full text-gray-400 transition-colors"
+          className="p-2 hover:bg-gray-100 rounded-full text-gray-400 transition-colors shrink-0"
           title="Attach File"
         >
           <svg className="w-5 h-5 transform rotate-45" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -199,7 +199,7 @@ export default function TaskComment({ onCommentPosted }) {
           ref={inputRef}
           type="text"
           placeholder="Type a message or use @ to mention someone..."
-          className="flex-1 bg-transparent border-none outline-none text-[14px] text-gray-800 placeholder-gray-400 focus:ring-0 px-2"
+          className="flex-1 bg-transparent border-none outline-none text-[14px] text-gray-800 placeholder-gray-400 focus:ring-0 px-1"
           value={message}
           onChange={handleInputChange}
           onKeyDown={handleKeyDown}
@@ -209,14 +209,19 @@ export default function TaskComment({ onCommentPosted }) {
         <button 
           onClick={handleSend}
           disabled={isUploading || (!message.trim() && !file)}
-          className={`flex items-center justify-center gap-2 px-4 py-2 rounded-lg transition-all ${
+          className={`flex items-center justify-center w-9 h-9 rounded-full transition-all shrink-0 ${
             isUploading || (!message.trim() && !file) 
               ? 'bg-gray-100 text-gray-400 cursor-not-allowed' 
-              : 'bg-black text-white hover:bg-gray-800 hover:shadow-md'
+              : 'bg-black text-white hover:bg-gray-800'
           }`}
+          title="Send message"
         >
-          <span className="text-sm font-medium">{isUploading ? 'Sending...' : 'Send'}</span>
-          {!isUploading && (
+          {isUploading ? (
+            <svg className="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
+              <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+              <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+            </svg>
+          ) : (
             <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
               <path d="M22 2L11 13" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
               <path d="M22 2L15 22L11 13L2 9L22 2Z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>

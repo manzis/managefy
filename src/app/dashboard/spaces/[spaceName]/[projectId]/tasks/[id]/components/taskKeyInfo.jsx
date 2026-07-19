@@ -17,12 +17,12 @@ export default function TaskDescription() {
 
     return (
 
-        <div className={styles['frame-bd']}>
+        <div className={`${styles['frame-bd']} !w-full !max-w-full overflow-visible`}>
 
             <TaskTitle />
 
-            <div className={styles['frame-bf']}>
-                <div className={styles['frame-c0']}>
+            <div className={`${styles['frame-bf']} !w-full !max-w-full !flex-wrap`}>
+                <div className={`${styles['frame-c0']} flex-1 min-w-[200px]`}>
                     <div className={styles['frame-c1']}>
                         <div className={styles['icon-text']}>
                             <div className={styles['icon-c2']}>
@@ -66,7 +66,7 @@ export default function TaskDescription() {
 
                     </div>
                 </div>
-                <div className={styles['frame-e0']}>
+                <div className={`${styles['frame-e0']} flex-1 min-w-[200px]`}>
                     <div className={styles['frame-e1']}>
                         <div className={styles['icon-text-e2']}>
                             <div className={styles['icon-e3']}>

@@ -8,15 +8,16 @@ import path from 'path';
 export async function POST(req) {
   try {
     const session = await getServerSession(authOptions);
-    if (!session || session.user.role !== 'admin') {
+    if (!session || !session.user || session.user.role !== 'admin') {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
     const companyId = session.user.company_id || null;
+    const isAdmin = session.user.role === 'admin';
 
     const formData = await req.formData();
     const files = formData.getAll('files');
     const folderId = formData.get('folder_id');
-    const isSecure = formData.get('is_secure') === 'true';
+    const isSecure = isAdmin ? formData.get('is_secure') === 'true' : false;
 
     const savedFiles = [];
 
@@ -62,15 +63,22 @@ export async function POST(req) {
 export async function GET(req) {
   try {
     const session = await getServerSession(authOptions);
-    if (!session || session.user.role !== 'admin') {
+    if (!session || !session.user || (session.user.role !== 'admin' && session.user.role !== 'employee')) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
     const companyId = session.user.company_id || null;
+    const isAdmin = session.user.role === 'admin';
 
     const { searchParams } = new URL(req.url);
     const folderId = searchParams.get('folder_id');
 
     let whereClause = { company_id: companyId };
+    
+    // If not admin, restrict to non-secure files only
+    if (!isAdmin) {
+      whereClause.is_secure = false;
+    }
+
     if (folderId) {
       whereClause.folder_id = parseInt(folderId, 10);
     } else {

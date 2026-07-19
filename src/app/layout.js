@@ -5,7 +5,8 @@ import { usePathname } from 'next/navigation';
 import '../styles/globals.css';
 import useLoadingStore from '../store/loadingStore';
 import Loader from '../components/loader/loader';
-import { ToastProvider } from '../components/toast/ToastContext'; // ✅ Make sure this path is correct
+import { ToastProvider } from '../components/toast/ToastContext';
+import { SessionProvider } from 'next-auth/react';
 
 export default function RootLayout({ children }) {
   const { loading, setLoading } = useLoadingStore();
@@ -27,9 +28,11 @@ export default function RootLayout({ children }) {
         {loading && <Loader />}
 
         {/* Wrap your application with ToastProvider */}
-        <ToastProvider>
-          {children}
-        </ToastProvider>
+        <SessionProvider>
+          <ToastProvider>
+            {children}
+          </ToastProvider>
+        </SessionProvider>
       </body>
     </html>
   );

@@ -14,6 +14,7 @@ import Links from './links';
 
 export default function SidePanelLayout() {
   const [activeTab, setActiveTab] = useState('activity');
+  const [isNavOpen, setIsNavOpen] = useState(false);
   const [mentionCount, setMentionCount] = useState(0);
   const { task } = useTaskStore();
   const taskId = task?.id;
@@ -32,13 +33,13 @@ export default function SidePanelLayout() {
 
   const [addDriveMode, setAddDriveMode] = useState(false);
 
-const handleAddClick = () => {
-  if (activeTab === 'drive') {
-    setAddDriveMode(true); // trigger drive add mode
-  } else if (activeTab === 'links') {
-    console.log('Add new link logic here');
-  }
-};
+  const handleAddClick = () => {
+    if (activeTab === 'drive') {
+      setAddDriveMode(true); // trigger drive add mode
+    } else if (activeTab === 'links') {
+      console.log('Add new link logic here');
+    }
+  };
 
 
   const renderTabContent = (tab) => {
@@ -53,20 +54,20 @@ const handleAddClick = () => {
         return null;
     }
   };
-  
+
 
 
   return (
-    <div className={styles['frame-11f']}>
-      <div className={styles['frame-120']}>
-        <div className={styles['frame-121']}>
-          <div className={styles['frame-122']}>
-            <div className={`${styles['frame-123']} flex justify-between items-center w-full`}>
+    <div className={`${styles['frame-11f']} !w-full !max-w-full !h-full !flex !flex-col overflow-hidden !p-2 lg:!p-2.5 bg-gray-50/50 rounded-xl !border-none`}>
+      <div className={`${styles['frame-120']} !w-full !max-w-full !flex-1 !flex !flex-col overflow-hidden bg-white rounded-2xl !border-none`}>
+        <div className={`${styles['frame-121']} !w-full !max-w-full !flex-1 !flex !flex-col overflow-hidden relative`}>
+          <div className={`${styles['frame-122']} !w-full !max-w-full !flex-1 !flex !flex-col overflow-hidden`}>
+            <div className={`${styles['frame-123']} flex justify-between items-center w-full px-2 py-1`}>
               <div className={styles['frame-124']} style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <span className={styles['activity']}>{tabHeaders[activeTab]}</span>
                 {activeTab === 'activity' && mentionCount > 0 && (
-                  <button 
-                    onClick={() => document.dispatchEvent(new CustomEvent('scroll-to-mentions'))} 
+                  <button
+                    onClick={() => document.dispatchEvent(new CustomEvent('scroll-to-mentions'))}
                     className="flex items-center gap-1 text-[11px] font-bold bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full hover:bg-blue-200 transition-colors"
                     title="Scroll to mentions"
                   >
@@ -79,12 +80,12 @@ const handleAddClick = () => {
               {/* Right Side Buttons */}
               <div className="flex items-center gap-2">
                 {activeTab === 'activity' && (
-                  <button 
-                    onClick={handleRefresh} 
-                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-gray-200 hover:bg-gray-50 transition-colors text-gray-600 text-xs font-medium shadow-sm"
+                  <button
+                    onClick={handleRefresh}
+                    className="flex items-center justify-center p-1.5 rounded-lg border border-gray-200 hover:bg-gray-50 transition-colors text-gray-600"
+                    title="Refresh Activity"
                   >
-                    <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg>
-                    Refresh
+                    <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg>
                   </button>
                 )}
 
@@ -99,6 +100,18 @@ const handleAddClick = () => {
                     </div>
                   </div>
                 )}
+
+                <button
+                  onClick={() => setIsNavOpen(!isNavOpen)}
+                  className={`flex items-center justify-center p-1.5 rounded-lg border transition-colors relative z-50 ${isNavOpen ? 'bg-gray-800 border-gray-800 text-white' : 'bg-white border-gray-200 text-gray-600 hover:bg-gray-50'}`}
+                  title="Toggle Navigation"
+                >
+                  {isNavOpen ? (
+                    <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
+                  ) : (
+                    <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" /></svg>
+                  )}
+                </button>
               </div>
             </div>
 
@@ -116,8 +129,25 @@ const handleAddClick = () => {
             </AnimatePresence>
           </div>
 
-          {/* Navigation */}
-          <SidePanelNav activeTab={activeTab} setActiveTab={setActiveTab} />
+          <AnimatePresence>
+            {isNavOpen && (
+              <motion.div
+                initial={{ opacity: 0, scale: 0.95, y: -10 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.95, y: -10 }}
+                transition={{ duration: 0.15 }}
+                className="absolute top-12 right-2 z-40 bg-white rounded-xl shadow-[0_8px_30px_rgb(0,0,0,0.12)] border border-gray-100"
+              >
+                <SidePanelNav
+                  activeTab={activeTab}
+                  setActiveTab={(tab) => {
+                    setActiveTab(tab);
+                    setIsNavOpen(false);
+                  }}
+                />
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
       </div>
     </div>

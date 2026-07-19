@@ -14,7 +14,7 @@ model notification_recipients {
   user_id         Int
   is_read         Boolean?      @default(false)
   notifications   notifications @relation(fields: [notification_id], references: [id], onUpdate: Restrict, map: "notification_recipients_ibfk_1")
-  users           users         @relation(fields: [user_id], references: [id], onUpdate: Restrict, map: "notification_recipients_ibfk_2")
+  users           users         @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: Restrict, map: "notification_recipients_ibfk_2")
 
   @@index([notification_id], map: "notification_id")
   @@index([user_id], map: "user_id")
@@ -39,18 +39,21 @@ model notifications {
 }
 
 model projects {
-  id          Int      @id @default(autoincrement())
-  name        String   @db.VarChar(255)
-  description String?  @db.Text
+  id          Int          @id @default(autoincrement())
+  name        String       @db.VarChar(255)
+  description String?      @db.Text
   space_id    Int?
   client_id   Int?
   company_id  Int?
-  created_at  DateTime @default(now()) @db.Timestamp(0)
-  updated_at  DateTime @default(now()) @db.Timestamp(0)
-  image_path  String?  @db.VarChar(255)
-  spaces      spaces?  @relation(fields: [space_id], references: [id], onDelete: Cascade, onUpdate: Restrict, map: "projects_ibfk_1")
-  clients     clients? @relation(fields: [client_id], references: [id], onDelete: Cascade, onUpdate: Restrict, map: "projects_ibfk_2")
-  companies   companies? @relation(fields: [company_id], references: [id], onDelete: Cascade)
+  created_at       DateTime     @default(now()) @db.Timestamp(0)
+  updated_at       DateTime     @default(now()) @db.Timestamp(0)
+  image_path       String?      @db.VarChar(255)
+  budget_threshold Int          @default(70)
+  alert_on_exceed  Boolean      @default(true)
+  alert_on_update  Boolean      @default(false)
+  spaces           spaces?      @relation(fields: [space_id], references: [id], onDelete: Cascade, onUpdate: Restrict, map: "projects_ibfk_1")
+  clients     clients?     @relation(fields: [client_id], references: [id], onDelete: Cascade, onUpdate: Restrict, map: "projects_ibfk_2")
+  companies   companies?   @relation(fields: [company_id], references: [id], onDelete: Cascade)
   tasks       tasks[]
   task_files  task_files[]
 
@@ -67,7 +70,7 @@ model spaces {
   updated_at DateTime   @default(now()) @db.Timestamp(0)
   projects   projects[]
   companies  companies? @relation(fields: [company_id], references: [id], onDelete: Cascade)
-  
+
   @@index([company_id], map: "fk_space_company")
 }
 
@@ -125,7 +128,7 @@ model task_files {
   file_size_bytes Int?
   uploaded_at     DateTime? @default(now()) @db.DateTime(0)
   uploader_id     Int?
-  users           users?    @relation(fields: [uploader_id], references: [id], map: "fk_uploader")
+  users           users?    @relation(fields: [uploader_id], references: [id], onDelete: SetNull, map: "fk_uploader")
   tasks           tasks?    @relation(fields: [task_id], references: [id], onDelete: Cascade, onUpdate: Restrict, map: "task_files_ibfk_1")
   projects        projects? @relation(fields: [project_id], references: [id], onDelete: Cascade, onUpdate: Restrict, map: "task_files_ibfk_project")
 
@@ -173,6 +176,8 @@ model tasks {
   task_files     task_files[]
   task_links     task_links[]
   task_tags      task_tags[]
+  task_budgets   task_budgets[]
+  task_expenses  task_expenses[]
   projects       projects?        @relation(fields: [project_id], references: [id], onDelete: Cascade, onUpdate: Restrict, map: "fk_project_id")
   companies      companies?       @relation(fields: [company_id], references: [id], onDelete: Cascade)
 
@@ -181,72 +186,72 @@ model tasks {
 }
 
 model users {
-  id                      Int                       @id @default(autoincrement())
-  email                   String                    @unique(map: "email") @db.VarChar(255)
-  avatar                  String?                   @default("avatar/default-avatar.png") @db.VarChar(255)
-  password                String                    @db.VarChar(255)
-  name                    String?                   @db.VarChar(100)
-  identity_card_no        String?                   @db.VarChar(50)
-  phone_number            String?                   @db.VarChar(20)
-  address                 String?                   @db.Text
-  country                 String?                   @db.VarChar(100)
-  created_at              DateTime                  @default(now()) @db.Timestamp(0)
-  job_title               String?                   @db.VarChar(100)
-  department              String?                   @db.VarChar(100)
-  role                    users_role?               @default(employee)
-  isOnline                Boolean?                  @default(false)
-  updated_at              DateTime                  @default(now()) @db.Timestamp(0)
-  
+  id               Int         @id @default(autoincrement())
+  email            String      @unique(map: "email") @db.VarChar(255)
+  avatar           String?     @default("avatar/default-avatar.png") @db.VarChar(255)
+  password         String      @db.VarChar(255)
+  name             String?     @db.VarChar(100)
+  identity_card_no String?     @db.VarChar(50)
+  phone_number     String?     @db.VarChar(20)
+  address          String?     @db.Text
+  country          String?     @db.VarChar(100)
+  created_at       DateTime    @default(now()) @db.Timestamp(0)
+  job_title        String?     @db.VarChar(100)
+  department       String?     @db.VarChar(100)
+  role             users_role? @default(employee)
+  isOnline         Boolean?    @default(false)
+  updated_at       DateTime    @default(now()) @db.Timestamp(0)
+
   // New fields for Company Sign Up
-  company_id              Int?
-  otp_code                String?                   @db.VarChar(10)
-  otp_expires_at          DateTime?                 @db.Timestamp(0)
-  email_verified_at       DateTime?                 @db.Timestamp(0)
+  company_id        Int?
+  otp_code          String?   @db.VarChar(10)
+  otp_expires_at    DateTime? @db.Timestamp(0)
+  email_verified_at DateTime? @db.Timestamp(0)
 
   // Organization fields
-  department_id           Int?
-  position_id             Int?
+  department_id Int?
+  position_id   Int?
 
   notification_recipients notification_recipients[]
-  sent_notifications      notifications[] @relation("NotificationActor")
+  sent_notifications      notifications[]           @relation("NotificationActor")
   task_activity           task_activity[]
   task_assignees          task_assignees[]
   task_comments           task_comments[]
   task_files              task_files[]
   storage_files           storage_files[]
-  sent_messages           messages[] @relation("MessageSender")
-  received_messages       messages[] @relation("MessageReceiver")
-  
-  companies               companies? @relation(fields: [company_id], references: [id], onDelete: Cascade)
-  departments             departments? @relation(fields: [department_id], references: [id], onDelete: SetNull)
-  positions               positions?   @relation(fields: [position_id], references: [id], onDelete: SetNull)
-  
+  sent_messages           messages[]                @relation("MessageSender")
+  received_messages       messages[]                @relation("MessageReceiver")
+  task_budgets            task_budgets[]
+  task_expenses           task_expenses[]
+
+  companies   companies?   @relation(fields: [company_id], references: [id], onDelete: Cascade)
+  departments departments? @relation(fields: [department_id], references: [id], onDelete: SetNull)
+  positions   positions?   @relation(fields: [position_id], references: [id], onDelete: SetNull)
+
   @@index([company_id], map: "fk_user_company")
   @@index([department_id], map: "fk_user_department")
   @@index([position_id], map: "fk_user_position")
 }
 
 model companies {
-  id          Int      @id @default(autoincrement())
-  name        String   @db.VarChar(255)
-  team_size   String?  @db.VarChar(50)
-  plan        String?  @db.VarChar(50)
-  type        String?  @db.VarChar(100)
-  created_at  DateTime @default(now()) @db.Timestamp(0)
-  updated_at  DateTime @default(now()) @db.Timestamp(0)
-  users       users[]
-  spaces      spaces[]
-  projects    projects[]
-  tasks       tasks[]
-  clients     clients[]
+  id              Int               @id @default(autoincrement())
+  name            String            @db.VarChar(255)
+  team_size       String?           @db.VarChar(50)
+  plan            String?           @db.VarChar(50)
+  type            String?           @db.VarChar(100)
+  created_at      DateTime          @default(now()) @db.Timestamp(0)
+  updated_at      DateTime          @default(now()) @db.Timestamp(0)
+  users           users[]
+  spaces          spaces[]
+  projects        projects[]
+  tasks           tasks[]
+  clients         clients[]
   storage_folders storage_folders[]
   storage_files   storage_files[]
   departments     departments[]
   positions       positions[]
   notifications   notifications[]
 }
-
-
 
 enum task_links_type {
   normal
@@ -265,21 +270,21 @@ enum users_role {
 }
 
 model clients {
-  id          Int        @id @default(autoincrement())
-  name        String     @db.VarChar(255)
-  email       String?    @unique(map: "client_email") @db.VarChar(255)
-  phone       String?    @db.VarChar(50)
-  company     String?    @db.VarChar(255)
-  address     String?    @db.Text
-  avatar      String?    @db.VarChar(255)
-  note        String?    @db.Text
-  company_id  Int?
+  id              Int               @id @default(autoincrement())
+  name            String            @db.VarChar(255)
+  email           String?           @unique(map: "client_email") @db.VarChar(255)
+  phone           String?           @db.VarChar(50)
+  company         String?           @db.VarChar(255)
+  address         String?           @db.Text
+  avatar          String?           @db.VarChar(255)
+  note            String?           @db.Text
+  company_id      Int?
   created_at      DateTime          @default(now()) @db.Timestamp(0)
   updated_at      DateTime          @default(now()) @db.Timestamp(0)
   projects        projects[]
   storage_folders storage_folders[]
-  companies       companies? @relation(fields: [company_id], references: [id], onDelete: Cascade)
-  
+  companies       companies?        @relation(fields: [company_id], references: [id], onDelete: Cascade)
+
   @@index([company_id], map: "fk_client_company")
 }
 
@@ -291,39 +296,40 @@ enum message_folder {
 }
 
 model messages {
-  id               Int            @id @default(autoincrement())
-  sender_id        Int
-  receiver_id      Int
-  subject          String?        @db.VarChar(255)
-  body             String         @db.Text
-  is_read          Boolean        @default(false)
-  
-  sender_folder    message_folder @default(sent)
-  receiver_folder  message_folder @default(inbox)
-  
-  created_at       DateTime       @default(now()) @db.Timestamp(0)
-  
-  sender           users          @relation("MessageSender", fields: [sender_id], references: [id], onDelete: Cascade)
-  receiver         users          @relation("MessageReceiver", fields: [receiver_id], references: [id], onDelete: Cascade)
+  id          Int     @id @default(autoincrement())
+  sender_id   Int
+  receiver_id Int
+  subject     String? @db.VarChar(255)
+  body        String  @db.Text
+  attachments String? @db.Text
+  is_read     Boolean @default(false)
+
+  sender_folder   message_folder @default(sent)
+  receiver_folder message_folder @default(inbox)
+
+  created_at DateTime @default(now()) @db.Timestamp(0)
+
+  sender   users @relation("MessageSender", fields: [sender_id], references: [id], onDelete: Cascade)
+  receiver users @relation("MessageReceiver", fields: [receiver_id], references: [id], onDelete: Cascade)
 
   @@index([sender_id])
   @@index([receiver_id])
 }
 
 model storage_folders {
-  id          Int      @id @default(autoincrement())
-  name        String   @db.VarChar(255)
-  parent_id   Int?      // For nested folders
-  is_secure   Boolean  @default(false)
-  client_id   Int?     // Optional association with a client
-  company_id  Int?
-  created_at  DateTime @default(now()) @db.Timestamp(0)
-  updated_at  DateTime @default(now()) @db.Timestamp(0)
-  
-  files       storage_files[]
-  clients     clients? @relation(fields: [client_id], references: [id], onDelete: SetNull, map: "fk_folder_client")
-  companies   companies? @relation(fields: [company_id], references: [id], onDelete: Cascade)
-  
+  id         Int      @id @default(autoincrement())
+  name       String   @db.VarChar(255)
+  parent_id  Int? // For nested folders
+  is_secure  Boolean  @default(false)
+  client_id  Int? // Optional association with a client
+  company_id Int?
+  created_at DateTime @default(now()) @db.Timestamp(0)
+  updated_at DateTime @default(now()) @db.Timestamp(0)
+
+  files     storage_files[]
+  clients   clients?        @relation(fields: [client_id], references: [id], onDelete: SetNull, map: "fk_folder_client")
+  companies companies?      @relation(fields: [company_id], references: [id], onDelete: Cascade)
+
   @@index([client_id], map: "fk_folder_client")
   @@index([company_id], map: "fk_folder_company")
 }
@@ -340,10 +346,10 @@ model storage_files {
   uploaded_at     DateTime? @default(now()) @db.DateTime(0)
   uploader_id     Int?
 
-  folder          storage_folders? @relation(fields: [folder_id], references: [id], onDelete: Cascade)
-  users           users?           @relation(fields: [uploader_id], references: [id])
-  companies       companies?       @relation(fields: [company_id], references: [id], onDelete: Cascade)
-  
+  folder    storage_folders? @relation(fields: [folder_id], references: [id], onDelete: Cascade)
+  users     users?           @relation(fields: [uploader_id], references: [id], onDelete: SetNull)
+  companies companies?       @relation(fields: [company_id], references: [id], onDelete: Cascade)
+
   @@index([folder_id], map: "fk_file_folder")
   @@index([uploader_id], map: "fk_file_uploader")
   @@index([company_id], map: "fk_file_company")
@@ -357,9 +363,9 @@ model departments {
   created_at  DateTime @default(now()) @db.Timestamp(0)
   updated_at  DateTime @default(now()) @db.Timestamp(0)
 
-  companies   companies?  @relation(fields: [company_id], references: [id], onDelete: Cascade)
-  positions   positions[]
-  users       users[]
+  companies companies?  @relation(fields: [company_id], references: [id], onDelete: Cascade)
+  positions positions[]
+  users     users[]
 
   @@index([company_id], map: "fk_department_company")
 }
@@ -373,10 +379,43 @@ model positions {
   created_at    DateTime @default(now()) @db.Timestamp(0)
   updated_at    DateTime @default(now()) @db.Timestamp(0)
 
-  departments   departments? @relation(fields: [department_id], references: [id], onDelete: Cascade)
-  companies     companies?   @relation(fields: [company_id], references: [id], onDelete: Cascade)
-  users         users[]
+  departments departments? @relation(fields: [department_id], references: [id], onDelete: Cascade)
+  companies   companies?   @relation(fields: [company_id], references: [id], onDelete: Cascade)
+  users       users[]
 
   @@index([department_id], map: "fk_position_department")
   @@index([company_id], map: "fk_position_company")
+}
+
+model task_budgets {
+  id         Int      @id @default(autoincrement())
+  task_id    Int
+  amount     Float
+  reason     String?  @db.Text
+  currency   String   @default("USD") @db.VarChar(10)
+  created_by Int?
+  created_at DateTime @default(now()) @db.Timestamp(0)
+  updated_at DateTime @default(now()) @db.Timestamp(0)
+
+  tasks tasks  @relation(fields: [task_id], references: [id], onDelete: Cascade)
+  users users? @relation(fields: [created_by], references: [id], onDelete: SetNull)
+
+  @@index([task_id], map: "fk_task_budget_task")
+  @@index([created_by], map: "fk_task_budget_user")
+}
+
+model task_expenses {
+  id         Int      @id @default(autoincrement())
+  task_id    Int
+  amount     Float
+  reason     String?  @db.Text
+  created_by Int?
+  created_at DateTime @default(now()) @db.Timestamp(0)
+  updated_at DateTime @default(now()) @db.Timestamp(0)
+
+  tasks tasks  @relation(fields: [task_id], references: [id], onDelete: Cascade)
+  users users? @relation(fields: [created_by], references: [id], onDelete: SetNull)
+
+  @@index([task_id], map: "fk_task_expense_task")
+  @@index([created_by], map: "fk_task_expense_user")
 }

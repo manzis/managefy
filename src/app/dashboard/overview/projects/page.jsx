@@ -1,5 +1,5 @@
 'use client';
-import React from 'react';
+import React, { useState } from 'react';
 import Toggles from './toggles';
 import ProjectAndSpaces from './projectSpaces';
 import { ActionMenu, ActionMenuGroup, ActionMenuItem, ActionMenuDivider } from '../../../../components/ui/ActionMenu';
@@ -7,6 +7,7 @@ import useDialogStore from '../../../../store/useDialogStore';
 
 export default function ProjectPage() {
   const { openDialog } = useDialogStore();
+  const [searchQuery, setSearchQuery] = useState('');
 
   return (
     <div className="flex h-full w-full flex-col bg-[#fbfbfb]">
@@ -26,6 +27,8 @@ export default function ProjectPage() {
             <input 
               type="text" 
               placeholder="Search projects..." 
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
               className="w-[180px] bg-transparent text-[13px] text-[#1c1c1c] outline-none placeholder:text-[#1c1c1c]/40"
             />
           </div>
@@ -72,7 +75,7 @@ export default function ProjectPage() {
 
       {/* Main Content Area */}
       <div className="flex-1 overflow-auto p-6">
-        <ProjectAndSpaces />
+        <ProjectAndSpaces searchQuery={searchQuery} />
       </div>
       
     </div>

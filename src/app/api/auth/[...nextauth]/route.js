@@ -88,7 +88,7 @@ export const authOptions = {
                 name: user.name,
                 avatar: user.image || 'avatar/default-avatar.png',
                 password: '', // OAuth users do not have a password
-                role: 'employee',
+                role: 'admin',
                 email_verified_at: new Date()
               }
             });
@@ -96,8 +96,21 @@ export const authOptions = {
             user.role = newUser.role;
             user.company_id = newUser.company_id;
           } else {
+            let role = existingUser.role;
+            
+            // If they previously signed in with Google but abandoned the setup (old bug), 
+            // they will be an 'employee' with no company. Upgrade them to 'admin' unconditionally 
+            // because legitimate invited employees ALWAYS have a company_id.
+            if (!existingUser.company_id && role !== 'admin') {
+              role = 'admin';
+              await prisma.users.update({
+                where: { id: existingUser.id },
+                data: { role: 'admin' }
+              });
+            }
+
             user.id = existingUser.id;
-            user.role = existingUser.role;
+            user.role = role;
             user.avatar = existingUser.avatar;
             user.company_id = existingUser.company_id;
             user.company_name = existingUser.companies?.name;
@@ -110,7 +123,16 @@ export const authOptions = {
       }
       return true; // Return true for Credentials login
     },
-    async jwt({ token, user, account }) {
+    async jwt({ token, user, account, trigger, session }) {
+      if (trigger === "update" && session) {
+        if (session.company_id) {
+          token.company_id = session.company_id;
+        }
+        if (session.company_name) {
+          token.company_name = session.company_name;
+        }
+      }
+
       if (user) {
         token.id = user.id;
         token.email = user.email;

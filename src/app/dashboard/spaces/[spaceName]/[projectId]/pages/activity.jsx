@@ -1,7 +1,9 @@
+import { useState } from 'react';
 import useSWR from 'swr';
 import { Plus, Filter, ArrowDownUp, Search, Calendar, MoreHorizontal, Bug, UserPlus, Key, FileText, CheckCircle2, Loader2, MessageSquare } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 import Avatar from '../../../../../../components/ui/Avatar';
+import { parseLocalTime } from '../../../../../../util/parseLocalTime';
 
 const fetcher = (url) => fetch(url).then((res) => res.json());
 
@@ -18,12 +20,18 @@ const renderIcon = (icon) => {
 };
 
 export default function ActivityPage({ projectDetails }) {
+  const [searchQuery, setSearchQuery] = useState('');
   const { data, error } = useSWR(
     projectDetails?.id ? `/api/projects/${projectDetails.id}/activities` : null,
     fetcher
   );
 
-  const groupedActivities = Array.isArray(data) ? data.reduce((acc, curr) => {
+  const groupedActivities = Array.isArray(data) ? data.filter(act => 
+    !searchQuery || 
+    act.message?.toLowerCase().includes(searchQuery.toLowerCase()) || 
+    act.user?.toLowerCase().includes(searchQuery.toLowerCase()) || 
+    act.taskName?.toLowerCase().includes(searchQuery.toLowerCase())
+  ).reduce((acc, curr) => {
     if (!acc[curr.taskId]) {
       acc[curr.taskId] = { taskName: curr.taskName, activities: [] };
     }
@@ -47,6 +55,8 @@ export default function ActivityPage({ projectDetails }) {
           <input 
             type="text" 
             placeholder="Search" 
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
             className="w-full pl-9 pr-8 py-2 bg-white border border-gray-200 rounded-full text-sm outline-none focus:border-gray-300"
           />
           <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] text-gray-400 border border-gray-200 rounded px-1.5 py-0.5">/</span>
@@ -104,7 +114,7 @@ export default function ActivityPage({ projectDetails }) {
                       <td className="py-4 pr-6">
                         <div className="flex items-center gap-2 text-gray-600">
                           <Calendar className="w-4 h-4 text-gray-400" />
-                          <span className="text-[13px] font-medium">{row.time ? formatDistanceToNow(new Date(row.time), { addSuffix: true }) : 'Unknown'}</span>
+                          <span className="text-[13px] font-medium">{row.time ? formatDistanceToNow(parseLocalTime(row.time), { addSuffix: true }) : 'Unknown'}</span>
                         </div>
                       </td>
                     </tr>

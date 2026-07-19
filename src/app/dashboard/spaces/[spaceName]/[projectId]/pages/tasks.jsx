@@ -11,13 +11,18 @@ import { useParams } from "next/navigation";
 import { useSession } from "next-auth/react";
 import clsx from 'clsx';
 
+import ListView from '../../../../pages/mytasks/components/ListView';
+import CardView from '../../../../pages/mytasks/components/CardView';
+import TimelineView from '../../../../pages/mytasks/components/TimelineView';
+
 const TaskBoard = ({ projectDetails }) => {
-  const setSelectedTask = useTaskStore((state) => state.setSelectedTask);
+  const setTask = useTaskStore((state) => state.setTask);
   const params = useParams();
   const { data: session } = useSession();
   const isAdmin = session?.user?.role === 'admin';
   const { spaceName, projectId } = params;
   const [tasks, setTasks] = useState([]);
+  const [flatTasks, setFlatTasks] = useState([]);
 
   const [newTaskInputs, setNewTaskInputs] = useState({}); // { "To Do": true, ... }
   const [newTaskTitles, setNewTaskTitles] = useState({}); // { "To Do": "New task title" }
@@ -63,6 +68,21 @@ const TaskBoard = ({ projectDetails }) => {
         });
 
         setTasks(grouped);
+        
+        const formattedFlatTasks = data.map(task => ({
+          id: task.id.toString(),
+          task_name: task.name,
+          project_name: projectDetails?.name,
+          project_image: projectDetails?.image_path,
+          space_name: decodeURIComponent(spaceName),
+          status: task.status,
+          priority: task.priority || "Low",
+          end_date: task.end_date || task.due_date,
+          start_date: task.start_date,
+          project_id: projectDetails?.id,
+          assignees: []
+        }));
+        setFlatTasks(formattedFlatTasks);
       } catch (error) {
         console.error("Failed to fetch tasks:", error);
       }
@@ -146,7 +166,7 @@ const TaskBoard = ({ projectDetails }) => {
                       <Link
                         className={styles["clean-link"]}
                         href={`/dashboard/spaces/${spaceName}/${projectId}/tasks/${item.id}`}
-                        onClick={() => setSelectedTask(item)}
+                        onClick={() => setTask(item)}
                       >
                         <div
                           className={styles["frame-3c"]}
@@ -284,9 +304,19 @@ const TaskBoard = ({ projectDetails }) => {
         </div>
       )}
 
-      {viewMode !== 'board' && (
-        <div className="flex-1 flex flex-col items-center justify-center border-2 border-dashed border-gray-200 rounded-[24px] bg-white/50 text-gray-400 p-10 min-h-[400px]">
-          <p className="text-sm font-medium capitalize">{viewMode} view is currently under construction.</p>
+      {viewMode === 'list' && (
+        <div className="flex-1 bg-white rounded-xl border border-gray-200 overflow-hidden min-h-[400px]">
+          <ListView tasks={flatTasks} />
+        </div>
+      )}
+      {viewMode === 'grid' && (
+        <div className="flex-1 min-h-[400px]">
+          <CardView tasks={flatTasks} />
+        </div>
+      )}
+      {viewMode === 'timeline' && (
+        <div className="flex-1 bg-white rounded-xl border border-gray-200 overflow-hidden min-h-[400px]">
+          <TimelineView tasks={flatTasks} />
         </div>
       )}
     </div>
