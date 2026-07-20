@@ -99,6 +99,7 @@ function DashboardContent({ children }) {
           <div
             style={{
               flex: 1,
+              minWidth: 0,
               height: '100%',
               borderTop: '1px solid rgba(28, 28, 28, 0.1)',
               background: 'white',

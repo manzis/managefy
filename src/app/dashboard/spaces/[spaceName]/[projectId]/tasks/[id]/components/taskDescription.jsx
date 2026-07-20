@@ -10,7 +10,7 @@ export default function TaskDescription() {
   if (!task) return null;
 
   return (
-    <div className={styles['frame-ff']}>
+    <div className={`${styles['frame-ff']} !w-full !max-w-full !box-border overflow-hidden`}>
       <div
         className={`${styles['description-wrapper']} ${expanded ? styles['expanded'] : ''}`}
       >

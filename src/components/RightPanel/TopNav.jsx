@@ -28,42 +28,50 @@ export default function TopNav({ toggleNavbar, isCollapsed }) {
 
   return (
     <>
-      <header className="flex h-16 w-full shrink-0 items-center justify-between px-8 py-6 bg-white sticky top-0 z-50 border-b border-gray-100/50">
+      <header className="flex h-16 w-full shrink-0 items-center justify-between px-3 md:px-8 py-6 bg-white sticky top-0 z-50 border-b border-gray-100/50 gap-2">
         
         {/* Left Side: Navigation & Breadcrumb */}
-        <div className="flex flex-1 items-center gap-4 text-sm font-medium text-gray-500 overflow-hidden">
+        <div className="flex flex-1 items-center gap-2 md:gap-4 text-sm font-medium text-gray-500 overflow-hidden">
           {isCollapsed ? (
             <button 
               onClick={toggleNavbar}
-              className="flex items-center justify-center text-gray-400 hover:text-gray-900 transition-colors"
+              className="flex items-center justify-center text-gray-400 hover:text-gray-900 transition-colors shrink-0"
               title="Toggle Sidebar"
             >
               <LayoutGrid className="w-5 h-5" />
             </button>
           ) : (
-            <LayoutGrid className="w-5 h-5 text-gray-400" />
+            <LayoutGrid className="w-5 h-5 text-gray-400 shrink-0" />
           )}
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 truncate">
             <Breadcrumb toggleNavbar={toggleNavbar} />
           </div>
         </div>
 
         {/* Center: Search & New Button */}
-        <div className="flex shrink-0 items-center justify-center gap-6">
-          <div className="relative">
+        <div className="flex shrink-1 md:shrink-0 items-center justify-center gap-2 md:gap-6">
+          <div className="relative hidden sm:block">
             <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
             <input 
               type="text"
               placeholder="Search"
               onClick={() => setIsSearchOpen(true)}
-              className="pl-9 pr-4 py-2 bg-gray-50 border border-gray-100 rounded-full text-xs focus:outline-none focus:ring-1 focus:ring-gray-200 w-64 text-gray-600"
+              className="pl-9 pr-4 py-2 bg-gray-50 border border-gray-100 rounded-full text-xs focus:outline-none focus:ring-1 focus:ring-gray-200 w-32 md:w-64 text-gray-600 transition-all"
             />
           </div>
+          {/* Mobile Search Icon Only */}
+          <button 
+            className="sm:hidden flex items-center justify-center text-gray-400 hover:text-gray-900"
+            onClick={() => setIsSearchOpen(true)}
+          >
+            <Search className="w-5 h-5" />
+          </button>
+          
           {isAdmin && (
             <button 
               onClick={() => openDialog('task')}
-              className="flex items-center gap-1.5 px-4 py-2 rounded-full bg-black text-white text-xs font-medium hover:bg-gray-800 transition-colors shadow-sm"
+              className="hidden sm:flex items-center gap-1.5 px-4 py-2 rounded-full bg-black text-white text-xs font-medium hover:bg-gray-800 transition-colors shadow-sm shrink-0"
             >
               <Plus className="w-4 h-4" />
               New
@@ -72,23 +80,23 @@ export default function TopNav({ toggleNavbar, isCollapsed }) {
         </div>
 
         {/* Right Side: Action Icons */}
-        <div className="flex flex-1 shrink-0 items-center justify-end gap-6 text-gray-400">
-          <div className="flex items-center gap-4">
+        <div className="flex flex-1 shrink-0 items-center justify-end gap-3 md:gap-6 text-gray-400">
+          <div className="hidden sm:flex items-center gap-4">
             <Sun className="w-4 h-4 cursor-pointer hover:text-gray-900 transition-colors" />
             <Moon className="w-4 h-4 cursor-pointer hover:text-gray-900 transition-colors" />
-            <div className="relative flex items-center">
-               <Bell 
-                 className="w-4 h-4 cursor-pointer hover:text-gray-900 transition-colors" 
-                 onClick={() => setIsNotifOpen((prev) => !prev)}
-               />
-               <div className="absolute -top-1 -right-1 h-2 w-2 rounded-full bg-[#FF453A] border border-white"></div>
-            </div>
+          </div>
+          <div className="relative flex items-center">
+             <Bell 
+               className="w-5 h-5 md:w-4 md:h-4 cursor-pointer hover:text-gray-900 transition-colors" 
+               onClick={() => setIsNotifOpen((prev) => !prev)}
+             />
+             <div className="absolute -top-1 -right-1 h-2 w-2 rounded-full bg-[#FF453A] border border-white"></div>
           </div>
           
           <ActionMenu 
             align="right"
             trigger={
-              <div className="w-6 h-6 rounded-full bg-gray-200 ml-2 overflow-hidden border border-gray-200 cursor-pointer">
+              <div className="w-7 h-7 md:w-6 md:h-6 rounded-full bg-gray-200 ml-1 md:ml-2 overflow-hidden border border-gray-200 cursor-pointer shrink-0">
                 <Avatar src={session?.user?.avatar ? `/${session.user.avatar}` : null} name={session?.user?.company_name || session?.user?.name || 'Admin'} />
               </div>
             }

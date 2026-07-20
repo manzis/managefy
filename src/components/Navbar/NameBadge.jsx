@@ -63,8 +63,12 @@ export default function NameBadge({ collapsed = false }) {
                   <span className="truncate max-w-[90px] text-[15px] font-[500] tracking-tight text-[#1c1c1c]">
                     {displayName}
                   </span>
-                  <span className="shrink-0 rounded-[4px] border border-[#1c1c1c]/10 px-1 py-[2px] text-[10px] font-medium uppercase tracking-wide text-[#1c1c1c]/70">
-                    Hobby
+                  <span className={`shrink-0 rounded-[4px] border px-1 py-[2px] text-[10px] font-medium uppercase tracking-wide ${
+                    userData.role === 'admin' 
+                      ? 'border-purple-200 text-purple-700 bg-purple-50' 
+                      : 'border-[#1c1c1c]/10 text-[#1c1c1c]/70 bg-gray-50'
+                  }`}>
+                    {userData.role === 'admin' ? 'Admin' : 'Team'}
                   </span>
                 </div>
                 

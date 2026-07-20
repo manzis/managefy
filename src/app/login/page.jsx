@@ -243,19 +243,17 @@ export default function LoginPage() {
             </div>
           </div>
 
-          <div className="mt-10 flex justify-between items-center text-sm">
-            <span className="text-ds-gray-500">Don't have an account?</span>
-            <div className="flex gap-4">
+          <div className="mt-10 flex flex-col items-center gap-2 text-sm">
+            <div className="flex items-center gap-2 text-ds-gray-500">
+              <span>Don't have an account?</span>
               <button type="button" className="font-medium text-ds-black dark:text-ds-white hover:underline">
-                Contact Department
+                Contact Department for employee
               </button>
-              <span className="text-gray-300">|</span>
-              <a href="/signup" className="font-medium text-ds-link-blue hover:text-ds-focus-blue hover:underline">
-                Sign up as Company
-              </a>
             </div>
+            <a href="/signup" className="font-medium text-ds-link-blue hover:text-ds-focus-blue hover:underline">
+              Sign up as Company
+            </a>
           </div>
-
 
         </motion.div>
       </div>

@@ -17,7 +17,7 @@ export default function Navbar({ toggleNavbar }) {
           
           {/* Top Header Section */}
           <div className="flex h-16 w-full items-center border-b border-[#1c1c1c]/10 px-3">
-            <div className="w-full overflow-hidden">
+            <div className="w-full">
               <NameBadge />
             </div>
           </div>

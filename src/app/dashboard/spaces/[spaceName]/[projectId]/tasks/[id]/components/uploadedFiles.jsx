@@ -93,8 +93,8 @@ export default function TaskFiles() {
 
 
   return (
-    <div className={styles['frame-10b']}>
-      <div className={styles['frame-10c']}>
+    <div className={`${styles['frame-10b']} !w-full !max-w-full !box-border overflow-hidden`}>
+      <div className={`${styles['frame-10c']} !w-full !max-w-full !box-border`}>
         <div className={styles['frame-10d']}>
           <span className={styles['attached-files']}>Attached Files</span>
           <div className={styles['frame-10e']}>
@@ -171,8 +171,11 @@ export default function TaskFiles() {
 
               </div>
 
-              <div className={styles['frame-118']}>
-                <span className={styles['movie-sccrercor-119']}>
+              <div className={`${styles['frame-118']} w-full overflow-hidden shrink`}>
+                <span 
+                  className={`${styles['movie-sccrercor-119']} truncate block w-full`} 
+                  title={file.file_name}
+                >
                   {file.file_name}
                 </span>
               </div>

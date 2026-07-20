@@ -17,11 +17,11 @@ export default function TaskDescription() {
 
     return (
 
-        <div className={`${styles['frame-bd']} !w-full !max-w-full overflow-visible`}>
+        <div className={`${styles['frame-bd']} !w-full !max-w-full !box-border overflow-visible`}>
 
             <TaskTitle />
 
-            <div className={`${styles['frame-bf']} !w-full !max-w-full !flex-wrap`}>
+            <div className={`${styles['frame-bf']} !w-full !max-w-full !box-border !flex-wrap`}>
                 <div className={`${styles['frame-c0']} flex-1 min-w-[200px]`}>
                     <div className={styles['frame-c1']}>
                         <div className={styles['icon-text']}>

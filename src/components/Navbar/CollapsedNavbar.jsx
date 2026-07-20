@@ -14,7 +14,7 @@ import { useState, useEffect } from 'react';
 import NameBadge from './NameBadge';
 
 const sanitize = (str) => encodeURIComponent(str.trim().toLowerCase().replace(/\s+/g, '-'));
-
+const fetcher = (url) => fetch(url).then((res) => res.json());
 const CollapsibleSpaceItem = ({ space, closeMenu, router }) => {
   const [expanded, setExpanded] = useState(false);
   const [projects, setProjects] = useState([]);
