@@ -6,18 +6,33 @@ import { authOptions } from '../../auth/[...nextauth]/route';
 export async function GET(req) {
   try {
     const session = await getServerSession(authOptions);
-    if (!session || session.user.role !== 'admin') {
+    if (!session) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
     const companyId = session.user.company_id || null;
+    const userId = session.user.id;
+    const isAdmin = session.user.role === 'admin';
 
-    const files = await prisma.task_files.findMany({
-      where: {
+    let whereClause = {};
+    if (isAdmin) {
+      whereClause = {
         OR: [
           { projects: { company_id: companyId } },
           { tasks: { projects: { company_id: companyId } } }
         ]
-      },
+      };
+    } else {
+      whereClause = {
+        OR: [
+          { tasks: { task_assignees: { some: { user_id: userId } } } },
+          { projects: { tasks: { some: { task_assignees: { some: { user_id: userId } } } } } },
+          { uploader_id: userId }
+        ]
+      };
+    }
+
+    const files = await prisma.task_files.findMany({
+      where: whereClause,
       include: {
         users: { select: { name: true, avatar: true } },
         tasks: { select: { name: true, id: true } },

@@ -210,11 +210,25 @@ export default function OverviewPage({ projectDetails }) {
           <div className="flex flex-col gap-3 min-w-[140px]">
             <span className="text-[13px] font-medium text-gray-500">Status</span>
             <div className="flex items-center gap-2">
-              <span className="px-3 py-1 bg-blue-100 text-blue-600 font-semibold text-sm rounded-full">
-                In Progress
+              <span className={`px-3 py-1 font-semibold text-sm rounded-full ${
+                (projectDetails?.tasks || []).length > 0 && (projectDetails?.tasks || []).every(t => t.status === 'Completed')
+                  ? 'bg-green-100 text-green-600'
+                  : (projectDetails?.tasks || []).some(t => t.status === 'Completed' || t.status === 'In Progress')
+                  ? 'bg-blue-100 text-blue-600'
+                  : 'bg-gray-100 text-gray-600'
+              }`}>
+                {(projectDetails?.tasks || []).length > 0 && (projectDetails?.tasks || []).every(t => t.status === 'Completed')
+                  ? 'Completed'
+                  : (projectDetails?.tasks || []).some(t => t.status === 'Completed' || t.status === 'In Progress')
+                  ? 'In Progress'
+                  : 'Pending'}
               </span>
               <span className="text-gray-400 text-sm">/</span>
-              <span className="font-bold text-gray-900">51%</span>
+              <span className="font-bold text-gray-900">
+                {projectDetails?.tasks?.length > 0 
+                  ? Math.round((projectDetails.tasks.filter(t => t.status === 'Completed').length / projectDetails.tasks.length) * 100)
+                  : 0}%
+              </span>
             </div>
           </div>
 

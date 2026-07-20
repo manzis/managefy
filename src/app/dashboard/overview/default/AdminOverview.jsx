@@ -1,8 +1,8 @@
 import { prisma } from '../../../../lib/prisma';
 import { getServerSession } from "next-auth";
 import { authOptions } from "../../../api/auth/[...nextauth]/route";
-import { 
-  Folder, ListTodo, Users, BatteryCharging, 
+import {
+  Folder, ListTodo, Users, BatteryCharging,
   Search, Sun, Moon, Bell, LayoutGrid,
   Calendar, Briefcase, UserCheck, TrendingUp,
   BarChart3, Plus, FileText, UserPlus, Activity, AlertCircle
@@ -52,7 +52,7 @@ export default async function AdminOverview() {
       where: { company_id: companyId },
       orderBy: { end_date: 'asc' },
       take: 5,
-      include: { 
+      include: {
         projects: { select: { name: true } },
         task_assignees: {
           include: { users: { select: { name: true, avatar: true } } }
@@ -85,7 +85,7 @@ export default async function AdminOverview() {
   const approvedTasks = tasksStatusCount.find(s => s.approval === 'Approved')?._count.approval || 0;
   const pendingTasks = tasksStatusCount.find(s => s.approval === 'Pending')?._count.approval || 0;
   const rejectedTasks = tasksStatusCount.find(s => s.approval === 'Rejected')?._count.approval || 0;
-  
+
   const completedCount = approvedTasks;
   const inProgressCount = pendingTasks;
   const behindCount = rejectedTasks;
@@ -96,7 +96,7 @@ export default async function AdminOverview() {
   const behindPct = ((behindCount / totalTrackedTasks) * 100).toFixed(1);
 
   const completionRate = totalTasks > 0 ? ((approvedTasks / totalTasks) * 100).toFixed(1) : "0.0";
-  
+
   // Mock Data for Bar Chart to match image
   const monthlyData = [
     { month: 'Jan', value: 17000, color: 'bg-[#a5b4fc]' },
@@ -136,15 +136,15 @@ export default async function AdminOverview() {
 
   return (
     <div className="w-full h-full flex flex-col md:flex-row bg-[#FAFBFF] overflow-hidden text-[#1e293b]">
-      
+
       {/* Main Content Pane */}
       <div className="flex-1 flex flex-col h-full overflow-y-auto">
-        
+
         {/* Dashboard Content */}
         <div className="p-8 space-y-6 pb-20">
-          
+
           <h1 className="text-xl font-bold text-gray-900">Projects</h1>
-          
+
           {/* KPI Cards Row */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
             <div className="bg-[#EBF3FE] p-5 rounded-[20px] flex flex-col justify-between">
@@ -207,12 +207,12 @@ export default async function AdminOverview() {
           <div className="w-full bg-[#111827] rounded-[24px] p-6 lg:p-8 flex flex-col md:flex-row items-center justify-between relative overflow-hidden">
             <div className="absolute -top-24 -right-24 w-64 h-64 bg-blue-500/20 rounded-full blur-3xl pointer-events-none"></div>
             <div className="absolute -bottom-24 -left-24 w-64 h-64 bg-green-500/20 rounded-full blur-3xl pointer-events-none"></div>
-            
+
             <div className="flex flex-col gap-2 z-10 mb-6 md:mb-0 text-center md:text-left">
               <h2 className="text-xl font-semibold text-white tracking-tight">Ready to get more done?</h2>
               <p className="text-gray-400 text-sm max-w-md">Jump straight into your most important workflows or invite new team members to collaborate.</p>
             </div>
-            
+
             <QuickActionButtons />
           </div>
 
@@ -220,15 +220,15 @@ export default async function AdminOverview() {
 
           {/* Middle Row: Donut Chart & Tasks Table */}
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            
+
             {/* Project Status Donut Chart */}
             <div className="bg-white rounded-[24px] p-6 border border-gray-50 flex flex-col items-center">
               <h2 className="text-sm font-bold text-gray-900 self-start mb-6">Project Status</h2>
-              
+
               <div className="relative w-44 h-44 rounded-full flex items-center justify-center mb-6"
-                   style={{
-                     background: `conic-gradient(#60A5FA 0% ${completedPct}%, #4ADE80 ${completedPct}% ${parseFloat(completedPct) + parseFloat(inProgressPct)}%, #111827 ${parseFloat(completedPct) + parseFloat(inProgressPct)}% 100%)`
-                   }}>
+                style={{
+                  background: `conic-gradient(#60A5FA 0% ${completedPct}%, #4ADE80 ${completedPct}% ${parseFloat(completedPct) + parseFloat(inProgressPct)}%, #111827 ${parseFloat(completedPct) + parseFloat(inProgressPct)}% 100%)`
+                }}>
                 <div className="w-24 h-24 bg-white rounded-full"></div>
               </div>
 
@@ -260,7 +260,7 @@ export default async function AdminOverview() {
             {/* Tasks Table */}
             <div className="lg:col-span-2 bg-white rounded-[24px] p-6 border border-gray-50 flex flex-col">
               <h2 className="text-sm font-bold text-gray-900 mb-6">Tasks</h2>
-              
+
               <div className="flex-1 overflow-x-auto">
                 <table className="w-full text-left border-collapse whitespace-nowrap">
                   <thead>
@@ -276,24 +276,24 @@ export default async function AdminOverview() {
                       const assignees = task.task_assignees?.map(a => a.users).filter(Boolean) || [];
                       const displayAssignees = assignees.slice(0, 3);
                       const extraAssignees = assignees.length > 3 ? assignees.length - 3 : 0;
-                      
+
                       // Mocking time spend for UI purposes as it's missing in DB
                       const mockTime = ['3hr 20min', '12hr 21min', '78hr 5min', '26hr 58min', '17hr 22min'][index % 5];
-                      
-                      const statusColor = 
-                        task.approval === 'Approved' ? 'text-green-500' :
-                        task.approval === 'Rejected' ? 'text-gray-400' : 
-                        task.approval === 'Pending' ? 'text-blue-400' : 'text-amber-500';
 
-                      const statusText = 
+                      const statusColor =
+                        task.approval === 'Approved' ? 'text-green-500' :
+                          task.approval === 'Rejected' ? 'text-gray-400' :
+                            task.approval === 'Pending' ? 'text-blue-400' : 'text-amber-500';
+
+                      const statusText =
                         task.approval === 'Approved' ? 'Complete' :
-                        task.approval === 'Rejected' ? 'Rejected' : 
-                        task.approval === 'Pending' ? 'In Progress' : 'Pending';
-                        
-                      const statusDot = 
+                          task.approval === 'Rejected' ? 'Rejected' :
+                            task.approval === 'Pending' ? 'In Progress' : 'Pending';
+
+                      const statusDot =
                         task.approval === 'Approved' ? 'bg-green-500' :
-                        task.approval === 'Rejected' ? 'bg-gray-400' : 
-                        task.approval === 'Pending' ? 'bg-blue-400' : 'bg-amber-500';
+                          task.approval === 'Rejected' ? 'bg-gray-400' :
+                            task.approval === 'Pending' ? 'bg-blue-400' : 'bg-amber-500';
 
                       return (
                         <tr key={task.id} className="border-b border-gray-50/50 last:border-0 hover:bg-gray-50/30 transition-colors">
@@ -304,7 +304,7 @@ export default async function AdminOverview() {
                             <div className="flex items-center -space-x-2">
                               {displayAssignees.map((user, i) => (
                                 <div key={i} className="w-6 h-6 rounded-full border-2 border-white overflow-hidden">
-                                  <Avatar 
+                                  <Avatar
                                     src={user.avatar?.startsWith('http') ? user.avatar : user.avatar ? `/${user.avatar}` : null}
                                     name={user.name}
                                   />
@@ -342,7 +342,7 @@ export default async function AdminOverview() {
           {/* Bottom Row: Tasks Overview Bar Chart */}
           <div className="bg-white rounded-[24px] p-6 border border-gray-50 relative">
             <h2 className="text-sm font-bold text-gray-900 mb-8">Tasks overview</h2>
-            
+
             <div className="h-64 w-full flex items-end justify-between relative pl-8 pb-6 mt-4">
               {/* Y-Axis Labels */}
               <div className="absolute left-0 top-0 bottom-6 flex flex-col justify-between text-[10px] text-gray-400 font-medium">
@@ -351,7 +351,7 @@ export default async function AdminOverview() {
                 <span>10K</span>
                 <span>0</span>
               </div>
-              
+
               {/* Bars */}
               {monthlyData.map((data, idx) => (
                 <div key={idx} className="flex flex-col items-center flex-1 group">
@@ -362,7 +362,7 @@ export default async function AdminOverview() {
                     </div>
                   )}
                   {/* Bar */}
-                  <div 
+                  <div
                     className={`w-6 sm:w-8 rounded-t-lg transition-all duration-300 hover:opacity-80 ${data.color}`}
                     style={{ height: `${(data.value / maxMonthlyValue) * 100}%` }}
                   ></div>
@@ -371,7 +371,7 @@ export default async function AdminOverview() {
                 </div>
               ))}
             </div>
-            
+
             {/* Footer Text */}
             <div className="flex justify-between items-center text-[10px] text-gray-400 mt-4 px-2">
               <span>© 2026 SnowUI</span>
@@ -393,7 +393,7 @@ export default async function AdminOverview() {
                 <BarChart3 className="w-5 h-5 text-gray-500" />
                 <h2 className="text-sm font-bold text-gray-900">Task Health</h2>
               </div>
-              
+
               <div className="flex flex-col gap-6">
                 <div className="flex justify-between items-end">
                   <div>
@@ -409,8 +409,8 @@ export default async function AdminOverview() {
                 {/* Visual Progress Bar */}
                 <div className="w-full h-3 bg-gray-100 rounded-full overflow-hidden flex">
                   <div style={{ width: `${completionRate}%` }} className="bg-[#111827] h-full transition-all duration-1000" />
-                  <div style={{ width: `${totalTasks > 0 ? (pendingTasks/totalTasks)*100 : 0}%` }} className="bg-[#60A5FA] h-full transition-all duration-1000" />
-                  <div style={{ width: `${totalTasks > 0 ? (rejectedTasks/totalTasks)*100 : 0}%` }} className="bg-gray-400 h-full transition-all duration-1000" />
+                  <div style={{ width: `${totalTasks > 0 ? (pendingTasks / totalTasks) * 100 : 0}%` }} className="bg-[#60A5FA] h-full transition-all duration-1000" />
+                  <div style={{ width: `${totalTasks > 0 ? (rejectedTasks / totalTasks) * 100 : 0}%` }} className="bg-gray-400 h-full transition-all duration-1000" />
                 </div>
 
                 <div className="grid grid-cols-3 gap-4 pt-4 border-t border-gray-100">
@@ -442,7 +442,7 @@ export default async function AdminOverview() {
 
           {/* Detailed Analytics Grid */}
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            
+
             {/* Upcoming Deadlines Detailed */}
             <div className="bg-white border border-gray-50 rounded-[24px] p-6 flex flex-col">
               <div className="flex items-center gap-2 mb-6">
@@ -485,7 +485,7 @@ export default async function AdminOverview() {
                     const total = project._count.tasks;
                     const approved = project.tasks.filter(t => t.approval === 'Approved').length;
                     const progress = total > 0 ? Math.round((approved / total) * 100) : 0;
-                    
+
                     return (
                       <div key={project.id || i} className="flex flex-col gap-2">
                         <div className="flex justify-between text-sm">
@@ -522,7 +522,7 @@ export default async function AdminOverview() {
                     <div key={emp.id || i} className="flex items-center justify-between">
                       <div className="flex items-center gap-3">
                         <div className="w-9 h-9 rounded-full border border-gray-100 overflow-hidden bg-gray-50">
-                          <Avatar 
+                          <Avatar
                             src={emp.avatar?.startsWith('http') ? emp.avatar : emp.avatar ? `/${emp.avatar}` : null}
                             name={emp.name || 'Unknown'}
                           />
@@ -547,14 +547,14 @@ export default async function AdminOverview() {
             </div>
 
           </div>
-          
+
         </div>
       </div>
 
       {/* Right Sidebar Pane */}
       <div className="w-80 flex-none bg-white border-l border-gray-100 flex flex-col h-full overflow-y-auto">
         <div className="p-6 pb-20 space-y-8">
-          
+
           {/* Notifications */}
           <div>
             <h3 className="text-sm font-bold text-gray-900 mb-4">Notifications</h3>
@@ -581,7 +581,7 @@ export default async function AdminOverview() {
               {activities.map((act, i) => (
                 <div key={act.id || i} className="flex gap-3 items-start relative z-10">
                   <div className="w-8 h-8 rounded-full border-2 border-white overflow-hidden bg-gray-50 flex-none">
-                    <Avatar 
+                    <Avatar
                       src={act.users?.avatar?.startsWith('http') ? act.users.avatar : act.users?.avatar ? `/${act.users.avatar}` : null}
                       name={act.users?.name || 'User'}
                     />
@@ -606,7 +606,7 @@ export default async function AdminOverview() {
               {topEmployees.map((emp, i) => (
                 <div key={emp.id || i} className="flex items-center gap-3">
                   <div className="w-7 h-7 rounded-full overflow-hidden bg-gray-50 border border-gray-100">
-                    <Avatar 
+                    <Avatar
                       src={emp.avatar?.startsWith('http') ? emp.avatar : emp.avatar ? `/${emp.avatar}` : null}
                       name={emp.name}
                     />
@@ -619,7 +619,7 @@ export default async function AdminOverview() {
 
         </div>
       </div>
-      
+
     </div>
   );
 }

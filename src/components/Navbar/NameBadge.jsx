@@ -1,28 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import FallbackAvatar from './FallbackAvatar';
-import { signOut } from 'next-auth/react';
+import { signOut, useSession } from 'next-auth/react';
 import { ActionMenu, ActionMenuGroup, ActionMenuItem, ActionMenuDivider } from '../ui/ActionMenu';
 
 export default function NameBadge({ collapsed = false }) {
-  const [userData, setUserData] = useState({ name: '', avatar: '' });
-
-  useEffect(() => {
-    const fetchUserData = async () => {
-      try {
-        const response = await fetch("/api/users/fetchUsers");
-        if (response.ok) {
-          const data = await response.json();
-          setUserData(data);
-        } else {
-          console.error("Failed to fetch user data");
-        }
-      } catch (error) {
-        console.error("Error fetching user data:", error);
-      }
-    };
-
-    fetchUserData();
-  }, []);
+  const { data: session } = useSession();
+  
+  const userData = session?.user || { name: '', avatar: '', role: '' };
 
   const handleLogout = () => {
     signOut({ callbackUrl: '/login' });

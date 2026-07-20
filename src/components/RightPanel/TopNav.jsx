@@ -10,7 +10,7 @@ import Breadcrumb from './BreadCrumb';
 import { ActionMenu, ActionMenuGroup, ActionMenuItem, ActionMenuDivider } from '../ui/ActionMenu';
 import { LayoutGrid, Search, Sun, Moon, Bell, Plus } from 'lucide-react';
 import SettingsModal from '../Settings/SettingsModal';
-import { useSession } from 'next-auth/react';
+import { useSession, signOut } from 'next-auth/react';
 import Avatar from '../ui/Avatar';
 
 export default function TopNav({ toggleNavbar, isCollapsed }) {
@@ -101,7 +101,7 @@ export default function TopNav({ toggleNavbar, isCollapsed }) {
               </div>
             }
           >
-            <ActionMenuGroup title="Shortcuts">
+            <ActionMenuGroup title="Menu">
               {isAdmin && (
                 <ActionMenuItem 
                   icon={<svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" /></svg>}
@@ -122,14 +122,18 @@ export default function TopNav({ toggleNavbar, isCollapsed }) {
                 />
               )}
               <ActionMenuItem 
+                icon={<svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" /></svg>}
+                label="My Profile" 
+              />
+              <ActionMenuItem 
                 icon={<svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" /></svg>}
                 label="Settings & Profile"
                 onClick={() => setIsSettingsOpen(true)}
               />
             </ActionMenuGroup>
 
-            <ActionMenuDivider />
-
+            {isAdmin && <ActionMenuDivider />}
+            
             {isAdmin && (
               <ActionMenuGroup title="Reports & Data">
                 <ActionMenuItem 
@@ -146,6 +150,17 @@ export default function TopNav({ toggleNavbar, isCollapsed }) {
                 />
               </ActionMenuGroup>
             )}
+
+            <ActionMenuDivider />
+            
+            <ActionMenuGroup>
+              <ActionMenuItem 
+                icon={<svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" /></svg>}
+                label="Log Out" 
+                onClick={() => signOut({ callbackUrl: '/login' })}
+                danger={true}
+              />
+            </ActionMenuGroup>
           </ActionMenu>
         </div>
 
